@@ -174,3 +174,6 @@
 @media(max-width:350px){
   .reminder-chips{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Match reminder controls to the compact typography of the event editor. */
+.event-editor .editor-advanced input[type=time],.event-editor .editor-advanced select{font-size:13px;font-weight:500}
