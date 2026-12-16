@@ -194,3 +194,21 @@
 .reminder-alert{position:fixed;z-index:15;top:12px;right:12px;max-width:380px;width:calc(100% - 24px);padding:12px 15px;box-shadow:0 6px 30px #10261d25}
 .reminder-alert-head,.reminder-alert-actions{display:flex;align-items:center;gap:9px}.reminder-alert-head strong{flex:1;font-size:15px}.reminder-alert-head>svg{color:var(--accent)}
 .reminder-alert-head .icon-button{width:30px;height:30px}.reminder-alert p{font-size:12px;color:var(--muted);line-height:1.5;margin:5px 0 10px}.reminder-alert-actions{justify-content:space-between}
+
+/* Keep time-zone intelligence accessible without a stack of technical controls. */
+.event-editor .reminder-advanced{gap:10px}
+.editor-expand .reminder-summary{white-space:normal;line-height:1.35}
+.celebration-location{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);padding:0 0 8px;border-bottom:1px solid var(--line)}
+.celebration-change{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:650;color:var(--accent);padding:6px 0 6px 8px}
+.celebration-change .open{transform:rotate(180deg)}
+.reminder-zone-toggle{display:flex;gap:5px;padding:3px;border:1px solid var(--line);border-radius:9px;background:var(--surface);margin-top:-4px}
+.reminder-zone-toggle button{flex:1;padding:8px 4px;min-width:0;font-size:12px;line-height:1.3;border-radius:6px;color:var(--muted);font-weight:600;min-height:36px}
+.reminder-zone-toggle button.selected{background:var(--green);color:white}
+.midnight-option{display:inline-flex;align-items:center;gap:5px;color:var(--accent);font-size:11px;font-weight:550;justify-self:start;padding:1px 4px 4px;margin-top:-5px}
+.reminder-equivalent{display:grid;gap:4px;background:var(--soft);padding:10px 12px;color:var(--accent);border-radius:9px}
+.reminder-equivalent-label{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:550}
+.reminder-equivalent strong{font-size:18px;line-height:1.25}
+.reminder-equivalent small,.reminder-advanced label small{font-size:11px;color:var(--muted);font-weight:400;line-height:1.4}
+.reminder-schedule-toggle{border-top:1px solid var(--line);padding:9px 0 0;min-height:36px}
+.reminder-schedule-toggle strong{font-size:12px}
+.reminder-preview .schedule-preview-row:first-child{border-top:0;padding-top:0}

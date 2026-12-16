@@ -1,4 +1,4 @@
-import {addDays,civil,daysInMonth,key,monthStart,nextOccurrence,parts,validDate,type Calendar,type EventRecord} from './calendar';
+import {addDays,civil,daysInMonth,daysBetween,key,monthStart,nextOccurrence,parts,validDate,type Calendar,type EventRecord} from './calendar';
 
 export const REMINDER_OPTIONS=['1 month before','2 weeks before','1 week before','3 days before','1 day before','On the day'];
 export const ZONES=[['local','Device local time'],['Asia/Kathmandu','Nepal time'],['America/New_York','New York'],['America/Chicago','Chicago'],['America/Denver','Denver'],['America/Los_Angeles','Los Angeles'],['Europe/London','London'],['Australia/Perth','Perth'],['Australia/Sydney','Sydney'],['Asia/Kolkata','India'],['UTC','UTC']];
@@ -35,10 +35,15 @@ export type ReminderJob={id:string;eventId:string;occurrence:string;label:string
 export const isWished=(e:EventRecord,date:Date|string)=>!!e.wished?.includes(typeof date==='string'?date:key(date));
 export function reminderJobs(e:EventRecord,date:Date):ReminderJob[]{if(isWished(e,date))return [];const jobs:ReminderJob[]=[];const occurrence=key(date),zone=reminderZone(e);
  const add=(label:string,instant:Date,z:string,followUp=false)=>jobs.push({id:`${e.id}|${occurrence}|${label}|${+instant}`,eventId:e.id,occurrence,label,instant,zone:z,followUp});
- for(const label of new Set(e.reminders)){try{const day=advanceDate(e,date,label);if(!day)continue;const midnight=label==='On the day'&&e.onDayMode==='midnight';const z=midnight?celebrationZone(e):zone;add(label,zonedInstant(day,midnight?'00:00':e.time,z),z)}catch{}}
+ for(const label of new Set(e.reminders)){try{const day=advanceDate(e,date,label);if(!day)continue;const midnight=label==='On the day'&&e.onDayMode==='midnight';const z=midnight?celebrationZone(e):zone;add(label,zonedInstant(day,midnight?'00:00':label==='On the day'?(e.onDayTime??e.time):e.time,z),z)}catch{}}
  if(e.followUp&&e.reminders.length){try{const {start}=bounds(e,date);const onDay=jobs.find(j=>j.label==='On the day');const after=Math.max(+start,onDay?+onDay.instant:+start);const local=dayInZone(new Date(after),'local');let follow=zonedInstant(local,e.followUpTime||'09:00','local');if(+follow<=after)follow=zonedInstant(addDays(local,1),e.followUpTime||'09:00','local');add('Local follow-up',follow,'local',true)}catch{}}
  return jobs.sort((a,b)=>+a.instant-+b.instant);
 }
 // Include yesterday's celebration for a local follow-up that can occur after midnight.
 export function relevantOccurrences(e:EventRecord,now=new Date()){try{const day=dayInZone(now,celebrationZone(e)),first=nextOccurrence(e,addDays(day,-1)),next=nextOccurrence(e,day),later=next?nextOccurrence(e,addDays(next,1)):null;return [first,next,later].filter((d,i,a):d is Date=>!!d&&a.findIndex(x=>x&&key(x)===key(d))===i)}catch{return []}}
 export function eventStatus(e:EventRecord,date:Date,now=new Date()){try{const {start,end}=bounds(e,date);if(now>=start&&now<end)return `Today in ${zoneLabel(celebrationZone(e))==='Device local time'?'your time zone':zoneLabel(celebrationZone(e)).replace(/ time$/,'')}`;const hours=Math.ceil((+start-+now)/3600000);if(hours>0&&hours<=24)return `Starts in ${hours}h`;if(now>=end)return 'Past date';return null}catch{return null}}
+
+// Human-friendly display helpers; the scheduling engine still uses exact instants.
+export function reminderClock(instant:Date,zone='local'){return new Intl.DateTimeFormat('en-US',{timeZone:resolveZone(zone),hour:'numeric',minute:'2-digit'}).format(instant)}
+export function reminderDate(instant:Date,zone='local'){return new Intl.DateTimeFormat('en-US',{timeZone:resolveZone(zone),month:'short',day:'numeric',year:'numeric'}).format(instant)}
+export function dateRelation(instant:Date,from:string,to:string){const diff=daysBetween(dayInZone(instant,from),dayInZone(instant,to));return diff===-1?'Previous day':diff===1?'Next day':diff===0?'Same day':diff<0?`${-diff} days earlier`:`${diff} days later`}
