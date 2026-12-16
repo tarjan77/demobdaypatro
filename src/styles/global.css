@@ -177,3 +177,20 @@
 
 /* Match reminder controls to the compact typography of the event editor. */
 .event-editor .editor-advanced input[type=time],.event-editor .editor-advanced select{font-size:13px;font-weight:500}
+
+
+/* Calendar-aware reminders */
+.event-editor .reminder-advanced{grid-template-columns:1fr;gap:12px}
+.event-editor .reminder-advanced select,.event-editor .reminder-advanced input[type=time]{font-size:13px;font-weight:500}
+.event-editor label.editor-followup,.settings label.default-followup{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px}
+.reminder-preview{display:grid;gap:10px;padding:11px;border-radius:10px;background:var(--soft);font-size:13px;color:var(--accent)}
+.reminder-preview>small,.schedule-preview-row small{color:var(--muted);font-size:11px;line-height:1.5}
+.schedule-preview-row{display:grid;gap:3px;border-top:1px solid var(--line);padding-top:9px}
+.schedule-preview-row strong{font-size:12px}.schedule-preview-row span{font-size:12px;font-weight:600;line-height:1.4}
+.scheduled-list{display:grid;gap:2px}.scheduled-item,.celebration-row{display:flex;gap:9px;align-items:center;min-width:0;padding:10px 0;border-top:1px solid var(--line)}
+.scheduled-item>svg{color:var(--accent)}.scheduled-details{flex:1;min-width:0;display:grid;text-align:left;gap:4px;padding:3px 0}
+.scheduled-details strong{font-size:13px;overflow-wrap:anywhere}.scheduled-details small{font-size:11px;line-height:1.4}
+.wish-button{color:var(--accent);background:var(--soft);padding:9px 10px;border-radius:8px;font-size:12px;font-weight:600;flex-shrink:0;min-height:36px}
+.reminder-alert{position:fixed;z-index:15;top:12px;right:12px;max-width:380px;width:calc(100% - 24px);padding:12px 15px;box-shadow:0 6px 30px #10261d25}
+.reminder-alert-head,.reminder-alert-actions{display:flex;align-items:center;gap:9px}.reminder-alert-head strong{flex:1;font-size:15px}.reminder-alert-head>svg{color:var(--accent)}
+.reminder-alert-head .icon-button{width:30px;height:30px}.reminder-alert p{font-size:12px;color:var(--muted);line-height:1.5;margin:5px 0 10px}.reminder-alert-actions{justify-content:space-between}
