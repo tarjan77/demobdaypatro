@@ -66,3 +66,65 @@
   html[data-theme=dark] .bottom-nav .active{background:rgba(82,141,101,.23)}
   .floating-add{bottom:calc(84px + env(safe-area-inset-bottom));right:max(16px,calc((100vw - 460px)/2 + 4px));width:48px;height:48px;justify-content:center;padding:0;gap:0;border-radius:14px;box-shadow:0 5px 15px rgba(22,75,59,.25)}
 }
+
+/* Compact, mobile-first event editor */
+.editor-open .bottom-nav,.editor-open .floating-add{display:none}
+.event-editor-overlay{z-index:20}
+.event-editor{width:100%;max-width:520px;max-height:calc(100% - 14px);display:flex;flex-direction:column;border-radius:20px 20px 0 0;overflow:hidden;background:var(--surface);box-shadow:0 16px 56px rgba(13,34,22,.20)}
+.editor-header{flex:none;padding:8px 18px 9px;background:var(--surface);border-bottom:1px solid var(--line)}
+.editor-handle{height:15px;display:flex;justify-content:center;align-items:center;touch-action:none}
+.editor-handle span{width:35px;height:4px;background:var(--line);border-radius:99px}
+.editor-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.editor-title h2{font-size:22px;letter-spacing:-.5px}
+.editor-form{display:flex;flex-direction:column;min-height:0;flex:1}
+.editor-body{display:flex;flex-direction:column;gap:15px;min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 18px 18px}
+.event-editor label{display:grid;gap:6px;font-size:13px;font-weight:600;min-width:0}
+.event-editor input:not([type=checkbox]):not([type=file]),.event-editor select,.event-editor textarea{font-size:16px;padding:10px;min-height:42px}
+.event-editor textarea{resize:vertical}
+.editor-group{margin:0;padding:0;border:0;min-width:0}
+.editor-group legend{font-size:13px;font-weight:650;padding:0;margin:0 0 8px}
+.event-types,.reminder-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.event-types button,.reminder-chips button{background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:12px;font-weight:550;min-width:0}
+.event-types button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 3px;min-height:60px}
+.event-types button.selected,.reminder-chips button.selected{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:650}
+.editor-identity{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center}
+.editor-photo{display:flex;flex-direction:column;align-items:center;gap:3px}
+.editor-photo span{font-size:10px;color:var(--muted)}
+.editor-photo-button{width:52px;height:52px;border-radius:50%;background:#dcece3;color:#355b44;display:grid;place-items:center;overflow:hidden;padding:0}
+.editor-photo-button img{width:100%;height:100%;object-fit:cover}
+.editor-photo-remove{font-size:10px;color:var(--accent);padding:3px}
+.editor-photo input[type=file]{display:none}
+.editor-section{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:13px}
+.editor-section-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.editor-section-heading h3{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:650}
+.editor-section-heading h3 svg{color:var(--accent)}
+.editor-section-heading small{font-size:11px;color:var(--muted)}
+.editor-calendar{flex-shrink:0}
+.editor-calendar button{min-height:32px;padding:6px 12px}
+.editor-date-fields{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.35fr) minmax(0,1fr);gap:7px}
+.editor-date-fields input,.editor-date-fields select{width:100%;min-width:0}
+.editor-date-fields select{padding-right:4px!important}
+.editor-conversion{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:9px;padding:9px 11px;color:var(--accent)}
+.editor-conversion div{display:grid;gap:3px;min-width:0}
+.editor-conversion small{font-size:11px;color:var(--muted)}
+.editor-conversion strong{font-size:13px;font-weight:650;overflow-wrap:anywhere}
+.event-editor .editor-repeat{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px;font-size:13px;font-weight:500}
+.event-editor input.editor-switch{appearance:none;-webkit-appearance:none;width:40px;height:24px;flex:none;position:relative;border-radius:99px;background:var(--line);border:1px solid var(--line);padding:0;margin:0;cursor:pointer}
+.event-editor input.editor-switch:checked{background:var(--green);border-color:var(--green)}
+.editor-switch:after{content:"";width:18px;height:18px;border-radius:50%;background:white;position:absolute;top:2px;left:2px;transition:transform .15s;box-shadow:0 1px 3px #0002}
+.editor-switch:checked:after{transform:translateX(16px)}
+.reminder-chips button{min-height:40px;display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 3px}
+.reminder-chips button span{white-space:nowrap}
+.editor-expand{display:flex;gap:9px;align-items:center;text-align:left;padding:6px 0;min-height:42px;color:var(--muted)}
+.editor-expand>span{display:grid;gap:4px;flex:1;min-width:0}
+.editor-expand strong{font-size:13px;color:var(--text);font-weight:600}
+.editor-expand small{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.editor-expand svg:last-child{transition:transform .15s}
+.editor-expand svg.open{transform:rotate(180deg)}
+.editor-advanced{display:grid;gap:10px;background:var(--bg);padding:12px;border-radius:10px}
+.editor-footer{flex:none;display:grid;gap:8px;background:var(--surface);border-top:1px solid var(--line);padding:12px 18px calc(14px + env(safe-area-inset-bottom))}
+.editor-footer .primary-button{min-height:48px}
+.editor-footer .primary-button:disabled{opacity:.55;cursor:wait}
+.event-editor .delete{align-self:center;min-height:44px}
+@media(min-width:700px){.event-editor{border-radius:18px;max-height:90dvh}.editor-handle{display:none}.editor-header{padding:14px 22px}.editor-body{padding:17px 22px 20px}.editor-footer{padding:14px 22px}.editor-advanced{grid-template-columns:1fr 1fr}}
+@media(max-width:360px){.editor-body{padding-inline:14px}.editor-header,.editor-footer{padding-inline:14px}.editor-date-fields{gap:5px}.event-editor input:not([type=checkbox]):not([type=file]),.event-editor select{padding-inline:7px}}
