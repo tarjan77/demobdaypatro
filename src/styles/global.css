@@ -128,3 +128,24 @@
 .event-editor .delete{align-self:center;min-height:44px}
 @media(min-width:700px){.event-editor{border-radius:18px;max-height:90dvh}.editor-handle{display:none}.editor-header{padding:14px 22px}.editor-body{padding:17px 22px 20px}.editor-footer{padding:14px 22px}.editor-advanced{grid-template-columns:1fr 1fr}}
 @media(max-width:360px){.editor-body{padding-inline:14px}.editor-header,.editor-footer{padding-inline:14px}.editor-date-fields{gap:5px}.event-editor input:not([type=checkbox]):not([type=file]),.event-editor select{padding-inline:7px}}
+
+/* Event editor guidance and saved defaults */
+.editor-year-hint{font-size:11px;line-height:1.45;color:var(--muted);margin:-3px 0 0}
+.editor-repeat-help{display:flex;align-items:center;gap:4px;min-width:0;position:relative}
+.event-editor .editor-repeat-help label{display:block;font-weight:500;line-height:1.35}
+.editor-info-button{display:grid;place-items:center;flex:none;padding:0;width:32px;height:32px;color:var(--muted);border-radius:50%}
+.editor-info-button:hover,.editor-info-button[aria-expanded=true]{background:var(--soft);color:var(--accent)}
+.editor-info-popover{position:absolute;z-index:4;bottom:calc(100% + 5px);left:0;width:min(285px,calc(100vw - 48px));padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 24px rgba(15,40,26,.18);color:var(--text);font-size:12px;font-weight:400;line-height:1.5}
+.editor-info-popover.below{bottom:auto;top:calc(100% + 5px)}
+.editor-info-popover:after{content:"";position:absolute;width:8px;height:8px;left:calc(100% - 78px);bottom:-5px;background:var(--surface);border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
+.editor-info-popover.below:after{bottom:auto;top:-5px;transform:rotate(225deg)}
+.editor-missing select{width:100%}
+.editor-field-error{font-size:11px;color:#b04c48;font-weight:500;margin:0;line-height:1.4}
+.event-editor [aria-invalid=true]{border-color:#b04c48}
+.reminder-chips button span{white-space:normal;line-height:1.25}
+.reminder-chips button svg{flex-shrink:0}
+.settings-reminder-defaults{display:grid;gap:7px}
+.settings-reminder-defaults p{margin:0;font-size:12px;color:var(--muted)}
+.settings-reminder-defaults .reminder-chips{max-width:420px}
+.save-toast{position:fixed;z-index:30;bottom:24px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;max-width:calc(100vw - 32px);padding:12px 18px;background:var(--surface);color:var(--accent);border:1px solid var(--line);border-radius:14px;box-shadow:0 5px 24px #15342124;font-size:14px;font-weight:600;pointer-events:none}
+@media(max-width:999px){.save-toast{bottom:calc(84px + env(safe-area-inset-bottom))}}
