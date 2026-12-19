@@ -44,6 +44,11 @@ export function eventCountdown(e:EventRecord,date:Date,clock:Date){
 }
 // A homepage preview never hides a celebration currently underway. For an
 // explicitly selected day, show every matching event, also without truncation.
+// Match the compact wide-screen calendar's height with approximately 83px
+// per event card (including its gap). Keep smaller-screen previews unchanged.
+export function homepagePreviewLimit(width:number,height:number){
+ return width<1250?5:Math.max(3,Math.min(9,Math.floor((height-350)/83)));
+}
 export function homepageEventPreview<T extends {e:EventRecord;date:Date}>(rows:T[],clock:Date,selectedDay=false,limit=5){
  const dated=rows.map(row=>({row,today:isCelebrationToday(row.e,row.date,clock)}));
  const todayCount=dated.filter(x=>x.today).length;

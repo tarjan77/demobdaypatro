@@ -154,3 +154,15 @@ const grouped=c.groupReminderDays([jobAt('late','2027-01-17T18:15:00Z','2027-1-1
 assert.deepEqual(grouped.map(g=>g.id),['2026-12-20','2027-1-17']);
 assert.deepEqual(grouped.map(g=>g.jobs.map(j=>j.id)),[['tomorrow'],['early','late']]);
 console.log('PASS: homepage preview retains every active celebration; reminders group by local notification date.');
+
+// Wide screens fill the available calendar-height preview, without hiding
+// active celebrations or changing the mobile five-card limit.
+assert.equal(c.homepagePreviewLimit(1900,945),7);
+assert.equal(c.homepagePreviewLimit(1440,768),5);
+assert.equal(c.homepagePreviewLimit(1920,1080),8);
+assert.equal(c.homepagePreviewLimit(390,844),5);
+preview=c.homepageEventPreview([...futureRows,...todayRows.slice(0,5)],previewNow,false,c.homepagePreviewLimit(1900,945));
+assert.equal(preview.visible.length,7);assert.equal(preview.hiddenCount,2);assert.equal(preview.scroll,false);
+preview=c.homepageEventPreview([...futureRows,...todayRows],previewNow,false,c.homepagePreviewLimit(1900,945));
+assert.equal(preview.visible.length,8);assert.equal(preview.hiddenCount,4);assert.equal(preview.scroll,true);
+console.log('PASS: responsive homepage preview capacity preserves active celebrations.');

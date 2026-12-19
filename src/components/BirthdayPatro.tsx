@@ -2,7 +2,7 @@ import CelebrationIcon from './CelebrationIcon';
 import AppSelect from './AppSelect';
 import YearCalendar from './YearCalendar';
 import {EventsPage,RemindersPage,SettingsPage,type Theme} from './ManagementPages';
-import {cleanDefaultTimes,defaultTimePreferences,DEFAULT_TIMES,eventCountdown,homepageEventPreview} from '../lib/eventPages';
+import {cleanDefaultTimes,defaultTimePreferences,DEFAULT_TIMES,eventCountdown,homepageEventPreview,homepagePreviewLimit} from '../lib/eventPages';
 import {useState,useEffect,useRef,useMemo} from 'react';
 import {CalendarHeart,CalendarDays,Cake,Heart,Star,Sun,Moon,Settings,Bell,Plus,ChevronLeft,ChevronRight,ChevronDown,X,Pencil,Search,UserCircle,Check} from 'lucide-react';
 import {type Calendar,type EventRecord,months,other,parts,fromParts,validDate,format,monthStart,gridDates,key,today,addDays,matches,nextOccurrence,daysBetween,safeFormat,daysInMonth,monthRangeTitle,calendarBrowseYears} from '../lib/calendar';
@@ -27,6 +27,8 @@ export default function BirthdayPatro(){
  const [systemDark,setSystemDark]=useState(()=>typeof window!=='undefined'&&window.matchMedia('(prefers-color-scheme: dark)').matches);const dark=theme==='system'?systemDark:theme==='dark';
  useEffect(()=>{const media=window.matchMedia('(prefers-color-scheme: dark)'),sync=()=>setSystemDark(media.matches);sync();media.addEventListener('change',sync);return()=>media.removeEventListener('change',sync)},[]);
  const [clock,setClock]=useState(()=>new Date());
+ const [previewLimit,setPreviewLimit]=useState(5);
+ useEffect(()=>{const resize=()=>setPreviewLimit(homepagePreviewLimit(window.innerWidth,window.innerHeight));resize();window.addEventListener('resize',resize);return()=>window.removeEventListener('resize',resize)},[]);
  const [directoryStart,setDirectoryStart]=useState<{filter:string;history:'all'|'upcoming'}>({filter:'All',history:'all'});
  const [alertJob,setAlertJob]=useState<ReminderJob|null>(null);
  const delivered=useRef<Set<string>>(new Set(load<string[]>('bp-delivered-reminders',[]).map(reminderDeliveryKey)));
@@ -49,7 +51,7 @@ export default function BirthdayPatro(){
  const yearChoices=Array.from({length:range.max-range.min+1},(_,i)=>range.max-i);
  useEffect(()=>{if(pickerOpen&&annual)pickerDialog.current?.querySelector(".year-quick-list .active")?.scrollIntoView({block:"nearest"});},[pickerOpen,annual]);
  const upcoming=events.map(e=>({e,date:dayOnly&&tab==='Calendar'?(matches(e,selected)?selected:null):nextCelebration(e,clock)})).filter((x):x is {e:EventRecord,date:Date}=>!!x.date).filter(({e})=>(filter==='All'||filter===(e.type==='Birthday'?'Birthdays':e.type==='Anniversary'?'Anniversaries':'Other'))&&eventName(e).toLowerCase().includes(query.toLowerCase())).sort((a,b)=>+a.date-+b.date);
- const preview=homepageEventPreview(upcoming,clock,dayOnly);
+ const preview=homepageEventPreview(upcoming,clock,dayOnly,previewLimit);
  function openDirectory(more=false){setDirectoryStart({filter:more?filter:'All',history:more?'upcoming':'all'});setTab('Events');setPickerOpen(false);clearDate();setFilter('All');setQuery('')}
  function clearDate(){setSelected(now);setDayOnly(false)}
  function checkMonth(d:Date,c:Calendar){const a=parts(d,c),range=calendarBrowseYears(c);if(a.y<range.min||a.y>range.max)throw new Error('Invalid month')}

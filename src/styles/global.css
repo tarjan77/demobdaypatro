@@ -570,7 +570,8 @@
  .calendar-home>main{width:92%;max-width:1840px;padding-inline:0;padding-bottom:24px}
  .calendar-home .layout{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(24px,2vw,38px);align-items:start}
  .calendar-home .calendar-area{min-width:0}
- .calendar-home .date-grid{--calendar-weeks:5;grid-auto-rows:clamp(64px,calc((100dvh - 334px)/var(--calendar-weeks)),156px)}
+ .calendar-home .date-grid{--calendar-weeks:5;grid-auto-rows:clamp(56px,calc((100dvh - 410px)/var(--calendar-weeks)),140px)}
+ .calendar-home .homepage-event-overflow{max-height:clamp(240px,calc(100dvh - 350px),747px)}
  .calendar-home .date-grid[data-weeks="4"]{--calendar-weeks:4}
  .calendar-home .date-grid[data-weeks="6"]{--calendar-weeks:6}
  .calendar-home .date-grid .day{aspect-ratio:auto;min-height:0}
