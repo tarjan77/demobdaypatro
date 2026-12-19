@@ -24,7 +24,7 @@ export function fromParts(y:number,m:number,d:number,c:Calendar){if(c==='AD')ret
 export function validDate(y:number,m:number,d:number,c:Calendar){try{if(!supportedYear(y,c)||!Number.isInteger(m)||m<0||m>11||!Number.isInteger(d)||d<1||d>32)return null;const a=fromParts(y,m,d,c),p=parts(a,c);return p.y===y&&p.m===m&&p.d===d?a:null;}catch{return null;}}
 export function format(d:Date,c:Calendar,year=true){const p=parts(d,c);return `${p.d} ${months[c][p.m]}${year?', '+p.y:''}`;}
 export function monthStart(d:Date,c:Calendar,offset=0){const p=parts(d,c),n=p.y*12+p.m+offset;return fromParts(Math.floor(n/12),((n%12)+12)%12,1,c);}
-export function gridDates(d:Date,c:Calendar){const start=monthStart(d,c),next=monthStart(d,c,1),first=addDays(start,-start.getDay());const out:Date[]=[];for(let x=first; x<next||out.length%7!==0;x=addDays(x,1))out.push(x);return out;}
+export function gridDates(d:Date,c:Calendar){const p=parts(d,c),start=monthStart(d,c),next=addDays(start,daysInMonth(p.y,p.m,c)),first=addDays(start,-start.getDay());const out:Date[]=[];for(let x=first; x<next||out.length%7!==0;x=addDays(x,1))out.push(x);return out;}
 export type EventType='Birthday'|'Anniversary'|'Other';
 export type ReminderPreference={time?:string;zone?:string};
 export type EventRecord={id:string;name:string;type:EventType;calendar:Calendar;month:number;day:number;year:string;repeat:boolean;reminders:string[];time?:string;zone?:string;reminderPreferences?:Record<string,ReminderPreference>;notes:string;photo?:string;missingDate?:'last-day'|'skip';celebrationZone?:string;onDayMode?:'time'|'midnight';onDayTime?:string;followUp?:boolean;followUpTime?:string;wished?:string[]};
@@ -46,3 +46,18 @@ export function safeFormat(d:Date,c:Calendar,year=true){try{return format(d,c,ye
 export const daysBetween=(a:Date,b:Date)=>Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/86400000);
 
 
+
+// Annual cards contain only their own dates, padded to six weeks for alignment.
+// Month lengths, weekday alignment and recurrence matching share the main engine.
+export function yearMonths(y:number,c:Calendar){
+ if(!supportedYear(y,c))return [];
+ return months[c].map((_,month)=>{
+  const start=fromParts(y,month,1,c),n=daysInMonth(y,month,c),end=addDays(start,n-1);
+  const cells=Array.from({length:42},(_,i)=>{const d=i-start.getDay()+1;return d>=1&&d<=n?addDays(start,d-1):null});
+  return {month,start,end,cells};
+ });
+}
+export function monthRangeTitle(start:Date,end:Date,c:Calendar){
+ try{const a=parts(start,c),b=parts(end,c),name=(m:number)=>c==='AD'?months[c][m].slice(0,3):months[c][m];return a.y!==b.y?name(a.m)+' '+a.y+' / '+name(b.m)+' '+b.y:name(a.m)+(a.m!==b.m?' / '+name(b.m):'')+' '+a.y}catch{return ''}
+}
+export const calendarBrowseYears=(c:Calendar)=>c==='BS'?{min:BS_FIRST_YEAR,max:BS_LAST_YEAR}:{min:fromParts(BS_FIRST_YEAR,0,1,'BS').getFullYear(),max:fromParts(BS_LAST_YEAR,11,daysInMonth(BS_LAST_YEAR,11,'BS'),'BS').getFullYear()};

@@ -66,3 +66,17 @@ assert(c.elapsedNewReminderKeys(same,undefined,after).includes(c.reminderDeliver
 assert.deepEqual(c.elapsedNewReminderKeys(same,same,after),[]);
 assert(!c.elapsedNewReminderKeys(same,undefined,new Date(+duplicateJobs[0].instant-60000)).includes(c.reminderDeliveryKey(duplicateJobs[0].id)));
 console.log('PASS: variable month lengths, calendar switching, future birth dates, elapsed reminders and deduplication.');
+
+// Annual grids have exactly 12 months, no duplicated adjacent-month days,
+// and correct weekday placement, including the first and last supported years.
+for(const [y,calendar] of [[1975,'BS'],[2083,'BS'],[2100,'BS'],[1918,'AD'],[2026,'AD'],[2028,'AD'],[2044,'AD']]){
+ const cards=c.yearMonths(y,calendar);assert.equal(cards.length,12);
+ const all=cards.flatMap(card=>{assert.equal(card.cells.length,42);const dates=card.cells.filter(Boolean);assert.equal(dates.length,c.daysInMonth(y,card.month,calendar));assert.equal(card.cells.findIndex(Boolean),card.start.getDay());for(const d of dates)assert.equal(c.parts(d,calendar).m,card.month);return dates});
+ assert.equal(new Set(all.map(iso)).size,all.length);
+ assert(all.every((d,i)=>i===0||iso(c.addDays(all[i-1],1))===iso(d)));
+}
+assert(c.gridDates(c.fromParts(2100,11,1,'BS'),'BS').length>=35);
+assert.equal(c.yearMonths(2083,'BS').flatMap(m=>m.cells).filter(d=>d&&c.matches(event,d)).length,1);
+const oneTime={...event,year:'2083',repeat:false};
+assert.equal(c.yearMonths(2084,'BS').flatMap(m=>m.cells).filter(d=>d&&c.matches(oneTime,d)).length,0);
+console.log('PASS: annual calendar month boundaries, weekday alignment, unique days and recurrence matching.');

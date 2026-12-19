@@ -25,8 +25,8 @@ async function avatarPhoto(file:File):Promise<string>{
  }finally{URL.revokeObjectURL(url)}
 }
 
-type Props={initial:EventRecord;editing:boolean;events:EventRecord[];onSave:(e:EventRecord)=>void;onClose:()=>void;onDelete:()=>void};
-export default function EventEditor({initial,editing,events,onSave,onClose,onDelete}:Props){
+type Props={initial:EventRecord;seedYear?:string;editing:boolean;events:EventRecord[];onSave:(e:EventRecord)=>void;onClose:()=>void;onDelete:()=>void};
+export default function EventEditor({initial,seedYear,editing,events,onSave,onClose,onDelete}:Props){
  const [draft,setDraft]=useState<EventRecord>(()=>({...initial,reminders:[...initial.reminders]}));
  const [advanced,setAdvanced]=useState(false),[notesOpen,setNotesOpen]=useState(!!initial.notes),[error,setError]=useState(''),[photoBusy,setPhotoBusy]=useState(false),[photoError,setPhotoError]=useState('');
  const overlay=useRef<HTMLDivElement>(null),dialog=useRef<HTMLElement>(null),photoInput=useRef<HTMLInputElement>(null),swipeStart=useRef<number|null>(null);
@@ -90,7 +90,7 @@ export default function EventEditor({initial,editing,events,onSave,onClose,onDel
   const [h,m]=time.split(':').map(Number);const hour=part==='hour'?Number(value)%12+(h>=12?12:0):part==='period'?h%12+(value==='PM'?12:0):h;
   const minute=part==='minute'?Number(value):m;changePreference(label,'time',`${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}`);
  }
- function chooseType(type:EventType){if(type!==draft.type){setHelp(false);patch({type,repeat:type!=='Other'})}}
+ function chooseType(type:EventType){if(type!==draft.type){setHelp(false);patch({type,repeat:type!=='Other',...(type==='Other'&&!draft.year&&seedYear&&draft.calendar===initial.calendar?{year:seedYear}:{})})}}
  function changeCalendar(calendar:Calendar){
   if(calendar===draft.calendar)return;
   setYearOpen(false);
@@ -138,7 +138,7 @@ export default function EventEditor({initial,editing,events,onSave,onClose,onDel
       </div>
       {(fieldError==='day'||fieldError==='year')?<p className="editor-field-error" role="alert">{error}</p>:draft.year&&!yearValid&&draft.year.length===4?<p className="editor-field-error">{draft.calendar==='BS'?'Supported BS years: '+BS_FIRST_YEAR+'–'+BS_LAST_YEAR+'.':'Enter a valid AD year.'}</p>:futureBirth?<p className="editor-field-error">Date of birth cannot be in the future.</p>:maxDay>0&&draft.day>maxDay?<p className="editor-field-error">This month has {maxDay} days. Choose a valid day.</p>:<p className="editor-year-hint">{yearHint}</p>}
       <div className="editor-conversion"><CalendarDays size={19}/><div className="conversion-content"><small>{draft.repeat?(draft.type==='Birthday'?'Next birthday in ':draft.type==='Anniversary'?'Next anniversary in ':'Next occurrence in ')+other(draft.calendar):'Corresponding date in '+other(draft.calendar)}</small><div className="conversion-date-row"><strong>{converted??(!draft.repeat&&!draft.year?'Enter a year to convert':!dateValid?'Enter a valid date':draft.repeat?'No upcoming occurrence':'Conversion unavailable')}</strong>{age&&<span className="conversion-milestone">{age}</span>}</div>{draft.repeat&&original&&(!convertedDate||key(original)!==key(convertedDate))&&<small>Original {draft.type==='Birthday'?'birth date':'date'} in {other(draft.calendar)}: {safeFormat(original,other(draft.calendar))}</small>}{draft.repeat&&convertedDate&&parts(convertedDate,draft.calendar).d!==draft.day&&<small>Uses the last day of the month for this occurrence.</small>}</div></div>
-      <div className="editor-repeat"><div className="editor-repeat-help" ref={helpArea}><label htmlFor="editor-repeat">Repeat every year in {draft.calendar}</label><button className="editor-info-button" type="button" aria-label="About repeating this event" aria-expanded={help} aria-controls={help?'repeat-help':undefined} onClick={toggleHelp}><Info size={17}/></button>{help&&<div id="repeat-help" role="note" className={'editor-info-popover'+(helpBelow?' below':'')}>{repeatHelp}</div>}</div><input id="editor-repeat" type="checkbox" className="editor-switch" checked={draft.repeat} onChange={e=>patch({repeat:e.target.checked})}/></div>
+      <div className="editor-repeat"><div className="editor-repeat-help" ref={helpArea}><label htmlFor="editor-repeat">Repeat every year in {draft.calendar}</label><button className="editor-info-button" type="button" aria-label="About repeating this event" aria-expanded={help} aria-controls={help?'repeat-help':undefined} onClick={toggleHelp}><Info size={17}/></button>{help&&<div id="repeat-help" role="note" className={'editor-info-popover'+(helpBelow?' below':'')}>{repeatHelp}</div>}</div><input id="editor-repeat" type="checkbox" className="editor-switch" checked={draft.repeat} onChange={e=>patch({repeat:e.target.checked,...(!e.target.checked&&!draft.year&&seedYear&&draft.calendar===initial.calendar?{year:seedYear}:{})})}/></div>
       {calendarChanged&&draft.repeat&&<p className="editor-year-hint calendar-change-hint">Repeats in {draft.calendar} from now on. Future dates in {other(draft.calendar)} may differ.</p>}
       {canMiss&&<label className="editor-missing">When this date is unavailable<AppSelect aria-label="When this date is unavailable" value={draft.missingDate??'skip'} onChange={value=>patch({missingDate:value as EventRecord['missingDate']})}><option value="last-day">Use the last day of the month</option><option value="skip">Skip that year</option></AppSelect></label>}
      </div>
