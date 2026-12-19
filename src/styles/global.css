@@ -345,3 +345,34 @@
 /* Keep the typed and dropdown date values visually consistent. */
 .event-editor .editor-date-fields input:not([type=checkbox]):not([type=file]),.event-editor .editor-date-fields .app-select-trigger{font-size:14px;font-weight:500}
 .editor-year-options button{min-height:36px}
+
+/* Compact segmented pills with a shared, animated selection indicator. */
+.segment.sliding-segment{position:relative;isolation:isolate;display:flex;gap:0;padding:2px;border-radius:999px;align-items:stretch}
+.segment.sliding-segment::before{content:"";position:absolute;z-index:-1;top:2px;bottom:2px;left:2px;width:calc((100% - 4px)/2);border-radius:999px;background:var(--green);transform:translateX(0);transition:transform 240ms cubic-bezier(.22,.8,.24,1)}
+.segment.sliding-segment[data-active="1"]::before{transform:translateX(100%)}
+.segment.sliding-segment button{flex:1 1 0;min-width:39px;padding:5px 9px;min-height:28px;border-radius:999px;background:transparent;font-size:12px;line-height:1.2;transition:color 160ms ease}
+.segment.sliding-segment .chosen{background:transparent;color:white}
+.segment.sliding-segment.view-toggle button{min-width:58px}
+.event-editor .editor-calendar.sliding-segment{padding:1px}
+.event-editor .editor-calendar.sliding-segment::before{inset:1px auto 1px 1px;width:calc((100% - 2px)/2)}
+.event-editor .editor-calendar.sliding-segment button{min-width:27px;min-height:23px;padding:2px 5px;font-size:10px}
+.primary-button{border-radius:14px}
+.event-types button,.reminder-chips button{border-radius:13px}
+.filters button{border-radius:999px}
+.app-select-trigger,.editor-year-control,.event-editor input:not([type=checkbox]):not([type=file]),.event-editor textarea{border-radius:11px}
+.editor-year-control input{border-radius:inherit}
+.icon-button{border-radius:50%}
+.on-day-local{display:flex;align-items:flex-start;gap:5px;margin-top:4px;font-size:11px;line-height:1.4;color:var(--accent);font-weight:500}
+.on-day-local svg{margin-top:1px}
+.calendar-change-hint{margin:0}
+@media(min-width:760px){.editor-reminders{align-self:stretch}}
+@media(max-width:999px){.floating-add{border-radius:50%}.segment.sliding-segment button{min-height:32px}.event-editor .editor-calendar.sliding-segment button{min-height:29px;min-width:32px}}
+.event-types button,.reminder-chips button,.filters button,.bottom-nav button,.desktop-nav button,.editor-switch,.primary-button,.floating-add,.icon-button,.day,.app-select-trigger{transition:background-color 160ms ease,border-color 160ms ease,color 160ms ease,box-shadow 160ms ease,transform 150ms ease}
+.primary-button:active,.floating-add:active,.event-types button:active,.reminder-chips button:active{transform:scale(.97)}
+.advanced-chevron svg,.editor-year-control button svg,.month-trigger svg{transition:transform 200ms ease}
+.editor-year-control button[aria-expanded=true] svg,.month-trigger[aria-expanded=true] svg{transform:rotate(180deg)}
+.event-editor{animation:editor-appear 210ms cubic-bezier(.2,.75,.3,1)}
+.reveal-panel{animation:panel-appear 180ms ease-out}
+@keyframes editor-appear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes panel-appear{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.segment.sliding-segment::before,.segment.sliding-segment button,.event-types button,.reminder-chips button,.filters button,.bottom-nav button,.desktop-nav button,.editor-switch,.editor-switch:after,.primary-button,.floating-add,.icon-button,.day,.app-select-trigger,.advanced-chevron svg,.editor-year-control button svg,.month-trigger svg,.editor-expand svg{transition:none}.event-editor,.reveal-panel{animation:none}.primary-button:active,.floating-add:active,.event-types button:active,.reminder-chips button:active{transform:none}}

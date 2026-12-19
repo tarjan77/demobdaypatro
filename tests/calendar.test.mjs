@@ -33,3 +33,36 @@ assert.equal(jobs.length,2);
 assert.equal(jobs.find(j=>j.label===c.ON_DAY).instant.toISOString(),new Date(Date.UTC(next.getFullYear(),next.getMonth(),next.getDate(),-6,15)).toISOString());
 assert.equal(iso(c.advanceDate(event,next,'1 day before')),iso(c.addDays(next,-1)));
 console.log(`PASS: ${checked} Hamro Patro months / ${historicalDays} historical dates; ${days} total round trips; reference birthdays and reminder scheduling. TZ=${Intl.DateTimeFormat().resolvedOptions().timeZone}`);
+
+// Recurrences whose original day is absent in a later year.
+const leap={...event,calendar:'AD',year:'2000',month:1,day:29,missingDate:'last-day'};
+assert.equal(iso(c.occurrenceInYear(leap,2027)),'2027-02-28');
+assert.equal(iso(c.occurrenceInYear(leap,2028)),'2028-02-29');
+assert.equal(c.occurrenceInYear({...leap,missingDate:'skip'},2027),null);
+const variable={...event,year:'',month:0,day:31,missingDate:'last-day'};
+const shortYear=Array.from({length:c.BS_LAST_YEAR-c.BS_FIRST_YEAR+1},(_,i)=>c.BS_FIRST_YEAR+i).find(y=>c.daysInMonth(y,0,'BS')===30);
+assert(shortYear);
+assert.equal(c.parts(c.occurrenceInYear(variable,shortYear),'BS').d,30);
+assert.equal(c.occurrenceInYear({...variable,missingDate:'skip'},shortYear),null);
+
+// Preserve the original date on calendar conversion; reject impossible dates.
+assert.deepEqual(c.convertEventDate(event,'AD'),{year:'2000',month:9,day:23});
+assert.deepEqual(c.convertEventDate({...event,calendar:'AD',year:'2000',month:9,day:23},'BS'),{year:'2057',month:6,day:7});
+assert.equal(c.convertEventDate({...event,day:99},'AD'),null);
+const futureBirth={...leap,year:'2028'};
+assert.equal(c.isFutureBirthDate(futureBirth,new Date('2026-12-19T12:00:00Z')),true);
+assert.equal(c.isFutureBirthDate({...futureBirth,type:'Anniversary'},new Date('2026-12-19T12:00:00Z')),false);
+assert.equal(c.isFutureBirthDate({...futureBirth,year:''},new Date('2026-12-19T12:00:00Z')),false);
+
+// Both reminder types may be chosen but an identical instant is delivered only once.
+const same={...event,calendar:'AD',year:'2000',month:11,day:19,reminders:[c.ON_DAY,c.ADDITIONAL_ON_DAY],reminderPreferences:{[c.ON_DAY]:{time:'09:00',zone:'local'}}};
+const occurrence=civil('2026-12-19');
+const duplicateJobs=c.reminderJobs(same,occurrence,false);
+assert.equal(duplicateJobs.length,2);
+assert.equal(c.reminderJobs(same,occurrence).length,1);
+assert.equal(c.reminderDeliveryKey(duplicateJobs[0].id),c.reminderDeliveryKey(duplicateJobs[1].id));
+const after=new Date(+duplicateJobs[0].instant+60000);
+assert(c.elapsedNewReminderKeys(same,undefined,after).includes(c.reminderDeliveryKey(duplicateJobs[0].id)));
+assert.deepEqual(c.elapsedNewReminderKeys(same,same,after),[]);
+assert(!c.elapsedNewReminderKeys(same,undefined,new Date(+duplicateJobs[0].instant-60000)).includes(c.reminderDeliveryKey(duplicateJobs[0].id)));
+console.log('PASS: variable month lengths, calendar switching, future birth dates, elapsed reminders and deduplication.');

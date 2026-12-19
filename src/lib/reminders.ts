@@ -90,3 +90,24 @@ export function reminderClock(instant:Date,zone='local'){return new Intl.DateTim
 export function reminderDate(instant:Date,zone='local'){return new Intl.DateTimeFormat('en-US',{timeZone:resolveZone(zone),month:'short',day:'numeric',year:'numeric'}).format(instant)}
 export function dateRelation(instant:Date,from:string,to:string){const diff=daysBetween(dayInZone(instant,from),dayInZone(instant,to));return diff===-1?'Previous day':diff===1?'Next day':diff===0?'Same day':diff<0?`${-diff} days earlier`:`${diff} days later`}
 
+
+// For a calendar switch use the original dated event, or the next exact
+// recurrence when the year is unknown. Never silently substitute a date.
+export function convertEventDate(e:EventRecord,calendar:Calendar,now=new Date()){
+ if(calendar===e.calendar)return {day:e.day,month:e.month,year:e.year};
+ const date=e.year?validDate(Number(e.year),e.month,e.day,e.calendar):nextCelebration({...e,repeat:true,missingDate:'skip'},now);
+ if(!date)return null;
+ try{const p=parts(date,calendar);return {day:p.d,month:p.m,year:e.year?String(p.y):''}}catch{return null}
+}
+export function isFutureBirthDate(e:EventRecord,now=new Date()){
+ if(e.type!=='Birthday'||!e.year)return false;
+ const date=validDate(Number(e.year),e.month,e.day,e.calendar);
+ return !!date&&date>dayInZone(now,celebrationZone(e));
+}
+// Newly saved reminders that have already passed are not retroactively fired.
+// Existing schedules keep their existing delivery state.
+export function elapsedNewReminderKeys(e:EventRecord,previous:EventRecord|undefined,now:Date){
+ const keys=(event:EventRecord)=>relevantOccurrences(event,now).flatMap(d=>reminderJobs(event,d)).filter(j=>+j.instant<+now).map(j=>reminderDeliveryKey(j.id));
+ const existing=new Set(previous?keys(previous):[]);
+ return keys(e).filter(k=>!existing.has(k));
+}
