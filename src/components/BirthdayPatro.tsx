@@ -7,14 +7,22 @@ const tabs=[{name:'Calendar',Icon:CalendarDays},{name:'Events',Icon:CalendarHear
 const filters=['All','Birthdays','Anniversaries','Other'];
 const eventIcon=(t:EventType)=>t==='Birthday'?Cake:t==='Anniversary'?Heart:Star;
 function load<T,>(k:string,fallback:T):T{try{const s=localStorage.getItem(k);return s?JSON.parse(s):fallback}catch{return fallback}}
-function sample():EventRecord[]{return [0,3,5].map((n,i)=>{const c:Calendar=i===2?'AD':'BS',p=parts(addDays(today(),n),c);return {id:'sample'+i,name:['Mom’s birthday','Wedding anniversary','Alex’s birthday'][i],type:i===1?'Anniversary':'Birthday',calendar:c,month:p.m,day:p.d,year:'',repeat:true,reminders:['1 week before','On the day'],reminderPreferences:{},notes:'Sample event — feel free to edit or delete.'}})}
+const DEFAULT_REMINDERS=['1 day before','On the day'];
+function loadDefaultReminders():string[]{
+ const stored=load<string[]|null>('bp-default-reminders-v2',null);
+ if(Array.isArray(stored))return stored;
+ const legacy=load<string[]|null>('bp-default-reminders',null);
+ if(Array.isArray(legacy)&&!(legacy.length===2&&legacy.includes('1 week before')&&legacy.includes('On the day')))return legacy;
+ return [...DEFAULT_REMINDERS];
+}
+function sample():EventRecord[]{return [0,3,5].map((n,i)=>{const c:Calendar=i===2?'AD':'BS',p=parts(addDays(today(),n),c);return {id:'sample'+i,name:['Mom’s birthday','Wedding anniversary','Alex’s birthday'][i],type:i===1?'Anniversary':'Birthday',calendar:c,month:p.m,day:p.d,year:'',repeat:true,reminders:[...DEFAULT_REMINDERS],reminderPreferences:{},notes:'Sample event — feel free to edit or delete.'}})}
 export default function BirthdayPatro(){
- const [defaultReminders,setDefaultReminders]=useState<string[]>(()=>load('bp-default-reminders',['1 week before','On the day'])),[toast,setToast]=useState('');
+ const [defaultReminders,setDefaultReminders]=useState<string[]>(loadDefaultReminders),[toast,setToast]=useState('');
  const [clock,setClock]=useState(()=>new Date());
  const [alertJob,setAlertJob]=useState<ReminderJob|null>(null);
  const delivered=useRef<Set<string>>(new Set(load<string[]>('bp-delivered-reminders',[])));
  const [primary,setPrimary]=useState<Calendar>(()=>load('bp-calendar','BS')),[dark,setDark]=useState(()=>load('bp-dark',false)),[events,setEvents]=useState<EventRecord[]>(()=>load('bp-events',sample()).map(migrateReminders)),[cursor,setCursor]=useState(today),[selected,setSelected]=useState(today),[dayOnly,setDayOnly]=useState(false),[view,setView]=useState('Month'),[tab,setTab]=useState('Calendar'),[filter,setFilter]=useState('All'),[query,setQuery]=useState(''),[draft,setDraft]=useState<EventRecord|null>(null),[notice,setNotice]=useState('');
- useEffect(()=>{try{localStorage.setItem('bp-events',JSON.stringify(events));localStorage.setItem('bp-calendar',JSON.stringify(primary));localStorage.setItem('bp-dark',JSON.stringify(dark));localStorage.setItem('bp-default-reminders',JSON.stringify(defaultReminders));setNotice('')}catch{setNotice('Storage is unavailable or full. Changes may not survive a refresh.')}},[events,primary,dark,defaultReminders]);
+ useEffect(()=>{try{localStorage.setItem('bp-events',JSON.stringify(events));localStorage.setItem('bp-calendar',JSON.stringify(primary));localStorage.setItem('bp-dark',JSON.stringify(dark));localStorage.setItem('bp-default-reminders-v2',JSON.stringify(defaultReminders));setNotice('')}catch{setNotice('Storage is unavailable or full. Changes may not survive a refresh.')}},[events,primary,dark,defaultReminders]);
  useEffect(()=>{const tick=()=>setClock(new Date());const id=window.setInterval(tick,15000);window.addEventListener('focus',tick);document.addEventListener('visibilitychange',tick);return()=>{clearInterval(id);window.removeEventListener('focus',tick);document.removeEventListener('visibilitychange',tick)}},[]);
  const scheduled=useMemo(()=>events.flatMap(e=>relevantOccurrences(e,clock).flatMap(date=>reminderJobs(e,date))).sort((a,b)=>+a.instant-+b.instant),[events,clock]);
  useEffect(()=>{if(alertJob&&!scheduled.some(j=>j.id===alertJob.id)){setAlertJob(null);return}if(alertJob||draft||document.visibilityState!=='visible')return;const job=scheduled.find(j=>+j.instant<=+clock&&+j.instant>=+clock-10*60000&&!delivered.current.has(j.id));if(job){delivered.current.add(job.id);try{localStorage.setItem('bp-delivered-reminders',JSON.stringify([...delivered.current].slice(-500)))}catch{}setAlertJob(job)}},[scheduled,clock,alertJob,draft]);
