@@ -1,5 +1,5 @@
-import {type Calendar,type EventRecord,type EventType,type ReminderPreference,parts,validDate,recurringMonthBounds,daysBetween,key} from './calendar';
-import {ON_DAY,REMINDER_OPTIONS,dayInZone,celebrationZone,nextCelebration,bounds,migrateReminders} from './reminders';
+import {type Calendar,type EventRecord,type EventType,type ReminderPreference,parts,validDate,recurringMonthBounds,daysBetween,key,daysInMonth,monthStart} from './calendar';
+import {ON_DAY,REMINDER_OPTIONS,dayInZone,celebrationZone,nextCelebration,bounds,migrateReminders,eventStatus} from './reminders';
 
 export type DefaultTimes={birthday:string;other:string;additional:string};
 export const DEFAULT_TIMES:DefaultTimes={birthday:'00:00',other:'07:00',additional:'09:00'};
@@ -18,6 +18,29 @@ export function eventListEntry(e:EventRecord,primary:Calendar,clock:Date,history
  let past=false;try{past=!e.repeat&&clock>=bounds(e,date).end}catch{return null}
  if(past&&!history){try{if(parts(date,primary).y!==parts(dayInZone(clock,'local'),primary).y)return null}catch{return null}}
  return {e,date,past};
+}
+// Readable countdowns use the event's calendar and celebration day, not an
+// assumed 30-day month or the viewer's local midnight.
+export function eventCountdown(e:EventRecord,date:Date,clock:Date){
+ const status=eventStatus(e,date,clock);
+ if(status)return status;
+ try{
+  const now=dayInZone(clock,celebrationZone(e)),n=daysBetween(now,date);
+  if(n<=1)return n===1?'Tomorrow':n===0?'Today':'Past date';
+  if(n<60)return 'In '+n+' days';
+  const a=parts(now,e.calendar),b=parts(date,e.calendar);
+  let m=(b.y-a.y)*12+b.m-a.m;
+  const anchor=(offset:number)=>{const p=parts(monthStart(now,e.calendar,offset),e.calendar);return validDate(p.y,p.m,Math.min(a.d,daysInMonth(p.y,p.m,e.calendar)),e.calendar)!};
+  let base=anchor(m);if(base>date){m--;base=anchor(m)}
+  const remainder=daysBetween(base,date),units=(count:number,unit:string)=>count+' '+unit+(count===1?'':'s');
+  if(m<2)return 'In '+n+' days';
+  if(m<10)return 'In '+units(m,'month');
+  const pieces:string[]=[];
+  if(m>=12)pieces.push(units(Math.floor(m/12),'year'));
+  if(m%12)pieces.push(units(m%12,'month'));
+  if(remainder&&m<12)pieces.push(units(remainder,'day'));
+  return 'In '+pieces.join(', ');
+ }catch{return 'Upcoming'}
 }
 export function pastEventLabel(e:EventRecord,date:Date,clock:Date){
  const n=Math.max(0,daysBetween(date,dayInZone(clock,celebrationZone(e))));

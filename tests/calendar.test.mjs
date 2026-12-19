@@ -122,3 +122,14 @@ assert.equal(c.isCelebrationToday({...celebrating,calendar:'AD',month:11,day:19,
 assert.equal(c.isCelebrationToday({...celebrating,calendar:'AD',month:11,day:19,celebrationZone:'America/New_York'},celebratedDate,new Date('2026-12-19T05:00:00Z')),true);
 assert.equal(c.isCelebrationToday({...celebrating,repeat:false,year:'2082'},celebratedDate,new Date('2026-12-19T00:00:00Z')),false);
 console.log('PASS: celebration icons activate only for the actual event date in its celebration zone.');
+
+// Readable upcoming status honors celebration time and actual calendar months.
+const countdownEvent={...ended,repeat:true,year:'2000',celebrationZone:'America/New_York'};
+const countdownNow=new Date('2026-12-19T12:00:00Z');
+assert.equal(c.eventCountdown(countdownEvent,civil('2026-12-19'),countdownNow),'Today in New York');
+assert.equal(c.eventCountdown(countdownEvent,civil('2026-12-20'),countdownNow),'Starts in 17h');
+assert.equal(c.eventCountdown(countdownEvent,civil('2026-12-31'),countdownNow),'In 12 days');
+assert.equal(c.eventCountdown(countdownEvent,civil('2027-02-22'),countdownNow),'In 2 months');
+assert.equal(c.eventCountdown(countdownEvent,civil('2027-12-14'),countdownNow),'In 11 months, 25 days');
+assert.equal(c.eventCountdown({...countdownEvent,celebrationZone:'Asia/Kathmandu'},civil('2026-12-19'),new Date('2026-12-18T18:15:00Z')),'Today in Nepal');
+console.log('PASS: human-readable countdowns and celebration time zones.');

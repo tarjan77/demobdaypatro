@@ -523,3 +523,38 @@
 @keyframes celebration-heartbeat{0%,20%,40%,100%{transform:scale(1)}10%,30%{transform:scale(1.13)}}
 @keyframes celebration-star-pulse{0%,100%{transform:scale(1);fill:#ebcd7c}50%{transform:scale(1.12);fill:#fff0b0;filter:drop-shadow(0 0 1.5px #e6b74b90)}}
 @media(prefers-reduced-motion:reduce){.celebration-icon,.celebration-birthday .celebration-flame{animation:none!important}}
+
+/* Keep search focus on the outside pill, never the inset text field. */
+.manage-search input:focus,.manage-search input:focus-visible{outline:none;box-shadow:none}
+.manage-search:focus-within{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.desktop-nav button:focus:not(:focus-visible){outline:none}
+.desktop-nav button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.manage-sort.compact-event-visibility{width:132px}
+.compact-event-visibility .app-select-trigger{min-height:35px;padding:6px 10px;font-size:11px}
+.event.today-event{background:color-mix(in srgb,var(--surface) 50%,var(--soft));border-color:color-mix(in srgb,var(--accent) 36%,var(--line))}
+.notification-status{padding:9px 12px;gap:9px}
+.notification-status>div{gap:2px}
+.reminder-schedule-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.reminder-schedule-entry{display:grid;grid-template-rows:auto 1fr;gap:7px;min-width:0}
+.reminder-schedule-entry h3{font-size:13px;font-weight:650;color:var(--text)}
+.reminder-schedule-entry .reminder-timeline-event{min-height:72px}
+.reminder-local-time{align-self:center}
+.default-reminder-columns{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.default-reminder-panel{min-width:0;display:grid;align-content:start;gap:12px}
+.default-reminder-panel>.preference-line{min-height:36px}
+.default-reminder-panel .reminder-chips{max-width:none;width:100%;margin:0}
+.default-reminder-panel+.default-reminder-panel{border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:799px){
+ .same-reminder-date h3{display:none}
+ .same-reminder-date{grid-template-rows:1fr;margin-top:-4px}
+}
+@media(min-width:800px){
+ .reminder-schedule-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+}
+@media(min-width:900px){
+ .default-reminder-columns{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+ .default-reminder-panel+.default-reminder-panel{border-top:0;border-left:1px solid var(--line);padding-top:0;padding-left:22px}
+ .default-reminder-panel .reminder-chips{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .default-reminder-panel .reminder-chips button{padding:8px 5px;min-width:0}
+ .default-reminder-panel .reminder-chips button span{white-space:normal}
+}
