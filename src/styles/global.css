@@ -298,8 +298,8 @@
 .settings-additional-label{display:block;font-size:13px;margin-bottom:6px}
 
 /* Refined event details and year-aware date controls. */
-.event-editor .editor-calendar{border-radius:99px;padding:2px;gap:1px}
-.event-editor .editor-calendar button{min-height:32px;min-width:36px;padding:4px 9px;border-radius:99px;font-size:11px;font-weight:600}
+.event-editor .editor-calendar{border-radius:99px;padding:1px;gap:1px}
+.event-editor .editor-calendar button{min-height:26px;min-width:30px;padding:3px 7px;border-radius:99px;font-size:10px;font-weight:600}
 .event-editor .editor-identity input:not([type=file]),.event-editor .editor-date-fields input,.event-editor .editor-date-fields select{font-weight:500;font-size:14px}
 .event-editor .editor-date-fields select{padding-left:8px}
 .editor-year-field{position:relative;display:grid;gap:6px;min-width:0}
@@ -341,3 +341,7 @@
 .confirm-cancel{background:var(--bg);border:1px solid var(--line)}
 .confirm-action{color:#fff;background:#b64040}
 .confirm-action.positive{background:var(--green)}
+
+/* Keep the typed and dropdown date values visually consistent. */
+.event-editor .editor-date-fields input:not([type=checkbox]):not([type=file]),.event-editor .editor-date-fields .app-select-trigger{font-size:14px;font-weight:500}
+.editor-year-options button{min-height:36px}
