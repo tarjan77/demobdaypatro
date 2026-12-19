@@ -109,3 +109,16 @@ const convertedBackup={...backup,id:'new-bs',calendar:'BS',year:'2083',month:7,d
 const convertedDate=c.parts(civil('2026-12-10'),'BS');
 Object.assign(convertedBackup,{year:String(convertedDate.y),month:convertedDate.m,day:convertedDate.d});
 assert.equal(c.prepareEventImport([convertedBackup],[backup]).duplicates,1);
+
+// Celebration motion follows the occurrence's time zone, not reminder time or viewed calendar.
+const celebratedDate=civil('2026-12-19');
+const celebrationParts=c.parts(celebratedDate,'BS');
+const celebrating={...event,year:'',month:celebrationParts.m,day:celebrationParts.d,celebrationZone:'Asia/Kathmandu'};
+assert.equal(c.isCelebrationToday(celebrating,celebratedDate,new Date('2026-12-18T18:14:59Z')),false);
+assert.equal(c.isCelebrationToday(celebrating,celebratedDate,new Date('2026-12-18T18:15:00Z')),true);
+assert.equal(c.isCelebrationToday(celebrating,civil('2026-12-20'),new Date('2026-12-19T00:00:00Z')),false);
+assert.equal(c.isCelebrationToday(celebrating,celebratedDate,new Date('2026-12-19T18:15:00Z')),false);
+assert.equal(c.isCelebrationToday({...celebrating,calendar:'AD',month:11,day:19,celebrationZone:'America/New_York'},celebratedDate,new Date('2026-12-19T04:59:59Z')),false);
+assert.equal(c.isCelebrationToday({...celebrating,calendar:'AD',month:11,day:19,celebrationZone:'America/New_York'},celebratedDate,new Date('2026-12-19T05:00:00Z')),true);
+assert.equal(c.isCelebrationToday({...celebrating,repeat:false,year:'2082'},celebratedDate,new Date('2026-12-19T00:00:00Z')),false);
+console.log('PASS: celebration icons activate only for the actual event date in its celebration zone.');

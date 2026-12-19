@@ -1,13 +1,13 @@
+import CelebrationIcon from './CelebrationIcon';
 import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
-import {Cake,Heart,Star,Plus,ChevronRight,X} from 'lucide-react';
+import {Plus,ChevronRight,X} from 'lucide-react';
 import {type Calendar,type EventRecord,months,other,parts,key,safeFormat,yearMonths,monthRangeTitle,matches} from '../lib/calendar';
 import {eventName} from './EventEditor';
 
-const eventIcon=(e:EventRecord)=>e.type==='Birthday'?Cake:e.type==='Anniversary'?Heart:Star;
-type Props={year:number;calendar:Calendar;now:Date;events:EventRecord[];onMonth:(date:Date)=>void;onAdd:(date:Date)=>void;onEdit:(event:EventRecord)=>void};
+type Props={year:number;calendar:Calendar;now:Date;clock:Date;events:EventRecord[];onMonth:(date:Date)=>void;onAdd:(date:Date)=>void;onEdit:(event:EventRecord)=>void};
 type Pop={date:Date;events:EventRecord[];anchor:HTMLButtonElement;pinned:boolean};
-export default function YearCalendar({year,calendar,now,events,onMonth,onAdd,onEdit}:Props){
+export default function YearCalendar({year,calendar,now,clock,events,onMonth,onAdd,onEdit}:Props){
  const [pop,setPop]=useState<Pop|null>(null),[position,setPosition]=useState({left:0,top:0,maxHeight:320,transform:""});
  const panel=useRef<HTMLDivElement>(null),timer=useRef<ReturnType<typeof setTimeout>|null>(null),hoverTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  function clearTimers(){if(timer.current)clearTimeout(timer.current);if(hoverTimer.current)clearTimeout(hoverTimer.current)}
@@ -23,11 +23,11 @@ export default function YearCalendar({year,calendar,now,events,onMonth,onAdd,onE
    {cells.map((date,i)=>{if(!date)return <span key={'blank'+i} aria-hidden="true"/>;const list=events.filter(e=>matches(e,date)),active=key(date)===key(now),selected=pop&&key(pop.date)===key(date);return <button type="button" key={key(date)} className={'annual-day'+(active?' today':'')+(date.getDay()===6?' weekend':'')+(list.length?' has-events':'')+(selected?' selected':'')} aria-label={safeFormat(date,calendar)+', '+(list.length?list.length+' events':'Add event')} aria-haspopup={list.length?'dialog':undefined} aria-expanded={list.length?!!selected:undefined}
     onPointerEnter={e=>{if(e.pointerType!=='mouse'||pop?.pinned)return;clearTimers();if(!list.length){setPop(null);return}const anchor=e.currentTarget;hoverTimer.current=setTimeout(()=>open(date,list,anchor,false),160)}}
     onPointerLeave={()=>{if(hoverTimer.current)clearTimeout(hoverTimer.current);if(!pop?.pinned)timer.current=setTimeout(()=>setPop(null),220)}}
-    onClick={e=>{if(!list.length){close();onAdd(date)}else if(selected&&pop?.pinned)close();else open(date,list,e.currentTarget,true)}}><strong>{parts(date,calendar).d}</strong><span className="annual-markers">{list.slice(0,2).map(event=>{const Icon=eventIcon(event);return <Icon key={event.id} className={event.type.toLowerCase()} size={11}/>})}{list.length>2&&<small>+{list.length-2}</small>}</span></button>})}
+    onClick={e=>{if(!list.length){close();onAdd(date)}else if(selected&&pop?.pinned)close();else open(date,list,e.currentTarget,true)}}><strong>{parts(date,calendar).d}</strong><span className="annual-markers">{list.slice(0,2).map(event=><CelebrationIcon key={event.id} event={event} date={date} clock={clock} className={event.type.toLowerCase()} size={11}/>)}{list.length>2&&<small>+{list.length-2}</small>}</span></button>})}
   </div></section>)}</div>
  {pop&&typeof document!=='undefined'&&createPortal(<div ref={panel} className="annual-popover card" style={position} role="dialog" aria-label={'Events on '+safeFormat(pop.date,calendar)} onPointerEnter={clearTimers} onPointerLeave={()=>{if(!pop.pinned)timer.current=setTimeout(()=>setPop(null),220)}}>
  <div className="annual-popover-heading"><div><strong>{safeFormat(pop.date,calendar)}</strong><small>{safeFormat(pop.date,other(calendar))} · {pop.date.toLocaleDateString('en',{weekday:'short'})}</small></div><button className="icon-button" aria-label="Close event preview" onClick={()=>close(true)}><X size={16}/></button></div>
- {pop.events.map(event=>{const Icon=eventIcon(event);return <button className="annual-event-row" key={event.id} onClick={()=>{close(true);onEdit(event)}}><span className={'avatar '+event.type.toLowerCase()}>{event.photo?<img src={event.photo} alt=""/>:<Icon size={18}/>}</span><span><strong>{eventName(event)}</strong><small>{event.type}{event.repeat?' · Repeats in '+event.calendar:''}</small></span><ChevronRight size={16}/></button>})}
+ {pop.events.map(event=>{return <button className="annual-event-row" key={event.id} onClick={()=>{close(true);onEdit(event)}}><span className={'avatar '+event.type.toLowerCase()}>{event.photo?<img src={event.photo} alt=""/>:<CelebrationIcon event={event} date={pop.date} clock={clock} size={18}/>}</span><span><strong>{eventName(event)}</strong><small>{event.type}{event.repeat?' · Repeats in '+event.calendar:''}</small></span><ChevronRight size={16}/></button>})}
  <button className="annual-popover-add" onClick={()=>{const d=pop.date;close(true);onAdd(d)}}><Plus size={16}/> Add event</button></div>,document.body)}
  </>;
 }

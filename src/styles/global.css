@@ -510,3 +510,16 @@
 @media(max-width:999px){.manage-add{display:none}}
 @media(max-width:480px){.management-page{gap:12px}.manage-header h2{font-size:23px}.manage-sort{width:132px}.manage-tools{gap:6px}.preference-card{padding:13px}.manage-event{padding:11px 8px;gap:8px}.reminder-timeline-event{padding:11px 8px;gap:7px}.reminder-local-time strong{font-size:13px}.reminder-local-time small{font-size:10px}.reminder-timeline-event .avatar{width:34px;height:34px}.reminder-timeline-event .event-info strong{font-size:13px}.history-toggle{font-size:11px}.settings-clock{width:min(174px,53%)}.settings-clock .app-select-trigger{font-size:11px;padding:5px 3px}.segment.sliding-segment.preference-segment button{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.management-page{animation:none}.manage-switch,.manage-switch:after{transition:none}}
+
+/* Celebration motion — only applied to an event's actual current occurrence. */
+.celebration-icon {overflow:visible;transform-origin:center}
+.celebration-birthday > path:nth-of-type(n+7):nth-of-type(-n+9){opacity:0}
+.celebration-birthday .celebration-flame{fill:#ffce62;stroke:#d99a36;stroke-width:.7;transform-box:fill-box;transform-origin:center bottom;animation:celebration-flicker 1.4s ease-in-out infinite alternate}
+.celebration-birthday .celebration-flame:nth-last-child(2){animation-delay:-.45s}
+.celebration-birthday .celebration-flame:last-child{animation-delay:-.9s}
+.celebration-anniversary{fill:#df9aa8;animation:celebration-heartbeat 3.2s ease-in-out infinite}
+.celebration-other{fill:#ebcd7c;animation:celebration-star-pulse 3.6s ease-in-out infinite}
+@keyframes celebration-flicker{0%,100%{transform:scale(.82,1.08);opacity:.95}50%{transform:scale(1.05,.8);opacity:.65}}
+@keyframes celebration-heartbeat{0%,20%,40%,100%{transform:scale(1)}10%,30%{transform:scale(1.13)}}
+@keyframes celebration-star-pulse{0%,100%{transform:scale(1);fill:#ebcd7c}50%{transform:scale(1.12);fill:#fff0b0;filter:drop-shadow(0 0 1.5px #e6b74b90)}}
+@media(prefers-reduced-motion:reduce){.celebration-icon,.celebration-birthday .celebration-flame{animation:none!important}}

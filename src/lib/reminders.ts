@@ -1,4 +1,4 @@
-import {addDays,civil,daysInMonth,daysBetween,key,monthStart,nextOccurrence,parts,validDate,type Calendar,type EventRecord,type ReminderPreference} from './calendar';
+import {addDays,civil,daysInMonth,daysBetween,key,monthStart,matches,nextOccurrence,parts,validDate,type Calendar,type EventRecord,type ReminderPreference} from './calendar';
 
 // Keep the original event-day key for compatibility with saved events.
 export const ON_DAY='On the day';
@@ -60,6 +60,10 @@ export function zonedInstant(day:Date,time:string,zone:string){const [h,m]=time.
 }
 export function formatInstant(instant:Date,zone='local'){return new Intl.DateTimeFormat('en-US',{timeZone:resolveZone(zone),month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(instant)}
 export function nextCelebration(e:EventRecord,now=new Date()){try{return nextOccurrence(e,dayInZone(now,celebrationZone(e)))}catch{return null}}
+// Only the actual occurrence currently underway in its celebration zone animates.
+export function isCelebrationToday(e:EventRecord,date:Date,now:Date){
+ try{return matches(e,date)&&key(date)===key(dayInZone(now,celebrationZone(e)))}catch{return false}
+}
 export function bounds(e:EventRecord,date:Date){const z=celebrationZone(e);return {start:zonedInstant(date,'00:00',z),end:zonedInstant(addDays(date,1),'00:00',z)}}
 export function advanceDate(e:EventRecord,date:Date,label:string){if(label==='1 month before'){const p=parts(date,e.calendar),prev=parts(monthStart(date,e.calendar,-1),e.calendar);return validDate(prev.y,prev.m,Math.min(p.d,daysInMonth(prev.y,prev.m,e.calendar)),e.calendar)}const n:Record<string,number>={'2 weeks before':14,'1 week before':7,'3 days before':3,'1 day before':1,[ON_DAY]:0,[ADDITIONAL_ON_DAY]:0};return label in n?addDays(date,-n[label]):null}
 export type ReminderJob={id:string;eventId:string;occurrence:string;label:string;instant:Date;zone:string};
