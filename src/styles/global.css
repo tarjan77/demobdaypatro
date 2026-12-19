@@ -231,3 +231,36 @@
 }
 @media(min-width:1000px){.reminder-time-fields{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 @media(min-width:760px) and (max-width:899px){.editor-body{gap:12px 16px;padding-inline:18px}.editor-reminders{padding-left:16px}.editor-header,.editor-footer{padding-inline:18px}}
+
+/* Compact, two-level reminder editor */
+.event-editor .editor-reminders{gap:8px}
+.on-day-reminder{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}
+.on-day-reminder.enabled{border-color:var(--accent);background:var(--soft)}
+.event-editor .on-day-row{display:flex;align-items:center;gap:7px;min-height:28px;font-size:12px}
+.on-day-row strong{font-weight:650;flex:1;min-width:0}
+.on-day-row span{color:var(--accent);font-size:12px;font-weight:600;white-space:nowrap}
+.event-editor .on-day-row .editor-switch{width:34px;height:21px}
+.on-day-row .editor-switch:after{width:15px;height:15px}
+.on-day-row .editor-switch:checked:after{transform:translateX(13px)}
+.on-day-hint{display:block;margin:2px 0 0 41px;font-size:11px;line-height:1.3;color:var(--muted)}
+.advance-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;margin-top:2px}
+.advance-heading small{font-size:11px;color:var(--muted);text-align:right}
+.event-editor .advance-chips{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.event-editor .advance-chips button{min-height:40px}
+.event-editor .advance-chips button span{white-space:normal}
+.compact-advanced-toggle{min-height:38px;border-top:1px solid var(--line);padding:7px 0 2px;margin-top:2px}
+.compact-advanced-toggle>span{gap:1px}
+.event-editor .compact-advanced{padding:9px;gap:7px}
+.reminder-advanced-toolbar{display:flex;align-items:center;gap:8px}
+.reminder-advanced-toolbar input{min-width:0;flex:1;font-size:11px!important;min-height:34px!important;padding:5px 7px!important}
+.reminder-advanced-toolbar .text-button{font-size:11px;white-space:nowrap;padding:5px 0}
+.per-reminder{display:grid;gap:4px;border-top:1px solid var(--line);padding-top:7px;min-width:0}
+.per-reminder>strong{font-size:12px;font-weight:650}
+.per-reminder-fields{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:7px}
+.event-editor .per-reminder-fields label{gap:3px;font-size:11px;min-width:0}
+.event-editor .per-reminder-fields input,.event-editor .per-reminder-fields select{width:100%;min-width:0;min-height:36px;padding:6px 8px;font-size:12px}
+.per-reminder .inline-reminder-time{font-size:11px;color:var(--accent);line-height:1.3}
+.compact-advanced .reminder-schedule-toggle{padding:5px 0 0;min-height:32px}
+.compact-advanced .reminder-preview{gap:6px;padding:8px}
+.compact-advanced .schedule-preview-row{gap:2px;padding-top:6px}
+@media(max-width:350px){.on-day-row span{font-size:11px}.on-day-row strong{font-size:11px}.event-editor .advance-chips button{font-size:10px}}
