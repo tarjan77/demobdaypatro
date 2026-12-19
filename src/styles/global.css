@@ -177,3 +177,122 @@
 
 /* Match reminder controls to the compact typography of the event editor. */
 .event-editor .editor-advanced input[type=time],.event-editor .editor-advanced select{font-size:13px;font-weight:500}
+
+
+/* Calendar-aware reminders */
+.event-editor .reminder-advanced{grid-template-columns:1fr;gap:12px}
+.event-editor .reminder-advanced select,.event-editor .reminder-advanced input[type=time]{font-size:13px;font-weight:500}
+.event-editor label.editor-followup,.settings label.default-followup{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px}
+.reminder-preview{display:grid;gap:10px;padding:11px;border-radius:10px;background:var(--soft);font-size:13px;color:var(--accent)}
+.reminder-preview>small,.schedule-preview-row small{color:var(--muted);font-size:11px;line-height:1.5}
+.schedule-preview-row{display:grid;gap:3px;border-top:1px solid var(--line);padding-top:9px}
+.schedule-preview-row strong{font-size:12px}.schedule-preview-row span{font-size:12px;font-weight:600;line-height:1.4}
+.scheduled-list{display:grid;gap:2px}.scheduled-item,.celebration-row{display:flex;gap:9px;align-items:center;min-width:0;padding:10px 0;border-top:1px solid var(--line)}
+.scheduled-item>svg{color:var(--accent)}.scheduled-details{flex:1;min-width:0;display:grid;text-align:left;gap:4px;padding:3px 0}
+.scheduled-details strong{font-size:13px;overflow-wrap:anywhere}.scheduled-details small{font-size:11px;line-height:1.4}
+.wish-button{color:var(--accent);background:var(--soft);padding:9px 10px;border-radius:8px;font-size:12px;font-weight:600;flex-shrink:0;min-height:36px}
+.reminder-alert{position:fixed;z-index:15;top:12px;right:12px;max-width:380px;width:calc(100% - 24px);padding:12px 15px;box-shadow:0 6px 30px #10261d25}
+.reminder-alert-head,.reminder-alert-actions{display:flex;align-items:center;gap:9px}.reminder-alert-head strong{flex:1;font-size:15px}.reminder-alert-head>svg{color:var(--accent)}
+.reminder-alert-head .icon-button{width:30px;height:30px}.reminder-alert p{font-size:12px;color:var(--muted);line-height:1.5;margin:5px 0 10px}.reminder-alert-actions{justify-content:space-between}
+
+/* Keep time-zone intelligence accessible without a stack of technical controls. */
+.event-editor .reminder-advanced{gap:10px}
+.editor-expand .reminder-summary{white-space:normal;line-height:1.35}
+.celebration-location{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);padding:0 0 8px;border-bottom:1px solid var(--line)}
+.celebration-change{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:650;color:var(--accent);padding:6px 0 6px 8px}
+.celebration-change .open{transform:rotate(180deg)}
+.reminder-zone-toggle{display:flex;gap:5px;padding:3px;border:1px solid var(--line);border-radius:9px;background:var(--surface);margin-top:-4px}
+.reminder-zone-toggle button{flex:1;padding:8px 4px;min-width:0;font-size:12px;line-height:1.3;border-radius:6px;color:var(--muted);font-weight:600;min-height:36px}
+.reminder-zone-toggle button.selected{background:var(--green);color:white}
+.midnight-option{display:inline-flex;align-items:center;gap:5px;color:var(--accent);font-size:11px;font-weight:550;justify-self:start;padding:1px 4px 4px;margin-top:-5px}
+.reminder-equivalent{display:grid;gap:4px;background:var(--soft);padding:10px 12px;color:var(--accent);border-radius:9px}
+.reminder-equivalent-label{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:550}
+.reminder-equivalent strong{font-size:18px;line-height:1.25}
+.reminder-equivalent small,.reminder-advanced label small{font-size:11px;color:var(--muted);font-weight:400;line-height:1.4}
+.reminder-schedule-toggle{border-top:1px solid var(--line);padding:9px 0 0;min-height:36px}
+.reminder-schedule-toggle strong{font-size:12px}
+.reminder-preview .schedule-preview-row:first-child{border-top:0;padding-top:0}
+
+
+/* Independent notification times with unobtrusive, per-time conversions. */
+.editor-details,.editor-notes{display:flex;flex-direction:column;gap:15px;min-width:0}
+.reminder-time-fields{display:grid;gap:10px;min-width:0}
+.reminder-advanced label .inline-reminder-time{color:var(--accent);font-size:11px;line-height:1.4;font-weight:500}
+.reminder-alert-actions{justify-content:flex-end}
+@media(min-width:760px){
+  .event-editor{width:min(1080px,100%);max-width:none;max-height:calc(100dvh - 48px)}
+  .editor-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:max-content 1fr;grid-template-areas:"details reminders" "notes reminders";gap:14px 24px;align-content:start;align-items:start;padding:18px 24px 20px}
+  .editor-details{grid-area:details}
+  .editor-reminders{grid-area:reminders;border-top:0!important;margin-top:0!important;padding-top:0!important;padding-left:24px;border-left:1px solid var(--line);min-width:0}
+  .editor-notes{grid-area:notes}
+  .editor-footer{padding-inline:24px}
+  .editor-footer .primary-button{width:min(320px,100%);justify-self:end}
+  .editor-header{padding-inline:24px}
+}
+@media(min-width:1000px){.reminder-time-fields{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+@media(min-width:760px) and (max-width:899px){.editor-body{gap:12px 16px;padding-inline:18px}.editor-reminders{padding-left:16px}.editor-header,.editor-footer{padding-inline:18px}}
+
+/* Compact, two-level reminder editor */
+.event-editor .editor-reminders{gap:8px}
+.on-day-reminder{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}
+.on-day-reminder.enabled{border-color:var(--accent);background:var(--soft)}
+.event-editor .on-day-row{display:flex;align-items:center;gap:7px;min-height:28px;font-size:12px}
+.on-day-row strong{font-weight:650;flex:1;min-width:0}
+.on-day-row span{color:var(--accent);font-size:12px;font-weight:600;white-space:nowrap}
+.event-editor .on-day-row .editor-switch{width:34px;height:21px}
+.on-day-row .editor-switch:after{width:15px;height:15px}
+.on-day-row .editor-switch:checked:after{transform:translateX(13px)}
+.on-day-hint{display:block;margin:2px 0 0 41px;font-size:11px;line-height:1.3;color:var(--muted)}
+.advance-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;margin-top:2px}
+.advance-heading small{font-size:11px;color:var(--muted);text-align:right}
+.event-editor .advance-chips{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.event-editor .advance-chips button{min-height:40px}
+.event-editor .advance-chips button span{white-space:normal}
+.compact-advanced-toggle{min-height:38px;border-top:1px solid var(--line);padding:7px 0 2px;margin-top:2px}
+.compact-advanced-toggle>span{gap:1px}
+.event-editor .compact-advanced{padding:9px;gap:7px}
+.reminder-advanced-toolbar{display:flex;align-items:center;gap:8px}
+.reminder-advanced-toolbar input{min-width:0;flex:1;font-size:11px!important;min-height:34px!important;padding:5px 7px!important}
+.reminder-advanced-toolbar .text-button{font-size:11px;white-space:nowrap;padding:5px 0}
+.per-reminder{display:grid;gap:4px;border-top:1px solid var(--line);padding-top:7px;min-width:0}
+.per-reminder>strong{font-size:12px;font-weight:650}
+.per-reminder-fields{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:7px}
+.event-editor .per-reminder-fields label{gap:3px;font-size:11px;min-width:0}
+.event-editor .per-reminder-fields input,.event-editor .per-reminder-fields select{width:100%;min-width:0;min-height:36px;padding:6px 8px;font-size:12px}
+.per-reminder .inline-reminder-time{font-size:11px;color:var(--accent);line-height:1.3}
+.compact-advanced .reminder-schedule-toggle{padding:5px 0 0;min-height:32px}
+.compact-advanced .reminder-preview{gap:6px;padding:8px}
+.compact-advanced .schedule-preview-row{gap:2px;padding-top:6px}
+@media(max-width:350px){.on-day-row span{font-size:11px}.on-day-row strong{font-size:11px}.event-editor .advance-chips button{font-size:10px}}
+
+/* Clean event-day row and comfortably separated advanced reminder controls. */
+.on-day-reminder,.on-day-reminder.enabled{border:0;background:transparent;padding:2px 0 5px;border-radius:0}
+.on-day-row{flex-wrap:wrap}
+.on-day-row strong{flex:0 1 auto}
+.on-day-row span{margin-left:4px}
+.on-day-hint{margin:4px 0 0;font-size:11px;line-height:1.4}
+.advanced-heading-row{display:flex;align-items:center;gap:7px;border-top:1px solid var(--line);padding-top:5px;margin-top:2px;min-width:0}
+.advanced-heading-row .compact-advanced-toggle{border:0;margin:0;padding:3px 0;flex:1;min-width:0}
+.advanced-heading-row .compact-advanced-toggle small{white-space:normal;line-height:1.25}
+.advanced-reset{font-size:11px;flex:none;padding:6px 0}
+.advanced-chevron{display:grid;place-items:center;width:26px;height:34px;color:var(--muted);flex:none;padding:0}
+.advanced-chevron .open{transform:rotate(180deg)}
+.event-editor .compact-advanced{gap:11px}
+.per-reminder{padding-top:11px;gap:5px}
+.per-reminder:first-child{border-top:0;padding-top:2px}
+.per-reminder .inline-reminder-time{padding-bottom:3px}
+.reminder-time-control{display:grid;gap:3px;font-size:11px;font-weight:600;min-width:0}
+.reminder-time-trigger{display:flex;align-items:center;gap:4px;min-height:36px;width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 8px;font-size:12px;font-weight:500;text-align:left}
+.reminder-time-trigger span{flex:1;white-space:nowrap}
+.reminder-time-trigger svg{color:var(--muted)}
+.reminder-time-trigger[aria-expanded=true]{border-color:var(--accent)}
+.reminder-clock-picker{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px}
+.reminder-clock-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:6px;align-items:end}
+.event-editor .reminder-clock-fields label{font-size:11px;gap:3px}
+.event-editor .reminder-clock-fields select{min-height:38px;padding:6px;font-size:12px}
+.clock-done{background:var(--green);color:white;border-radius:7px;min-height:38px;font-size:12px;font-weight:600;padding:6px 9px}
+@media(max-width:380px){.reminder-time-trigger{gap:3px;padding-inline:5px}.reminder-time-trigger svg:first-of-type{display:none}.advanced-heading-row{gap:4px}.advanced-reset{font-size:10px}.advanced-chevron{width:22px}}
+
+.settings .settings-default-event-day{display:flex;align-items:center;gap:8px;margin:8px 0 12px;font-size:13px}
+.settings-default-event-day input{flex:none}
+.settings-additional-label{display:block;font-size:13px;margin-bottom:6px}
