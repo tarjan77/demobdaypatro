@@ -577,3 +577,50 @@
  .calendar-home .date-grid .day{aspect-ratio:auto;min-height:0}
  .calendar-home .date-grid .day strong{font-size:clamp(23px,1.5vw,29px)}
 }
+
+/* Event markers have enough visual weight to be recognized at a glance. */
+.markers svg{width:13px;height:13px}
+.markers small{font-size:9px}
+.markers,.annual-markers{color:#a06b29}
+.markers .anniversary,.annual-markers .anniversary{color:#ae606b}
+html[data-theme=dark] .markers,html[data-theme=dark] .annual-markers{color:#e7ba6e}
+html[data-theme=dark] .markers .anniversary,html[data-theme=dark] .annual-markers .anniversary{color:#e3a1ac}
+.day.current .markers,.day.current .markers svg,.annual-day.today .annual-markers svg,.annual-day.today .annual-markers small{color:white}
+.annual-markers svg{width:12px;height:12px}
+.annual-markers{min-height:12px}
+.annual-compact-more{display:none}
+@media(min-width:700px){.markers svg{width:16px;height:16px}.markers small{font-size:10px}}
+@media(min-width:1250px){.markers svg{width:19px;height:19px}.markers{gap:3px}.markers small{font-size:11px}}
+
+/* Desktop year overview: three aligned rows fit the usable viewport. */
+@media(min-width:1200px){
+ .calendar-home.annual-home>main{padding-top:14px;padding-bottom:10px}
+ .annual-home .calendar-toolbar{min-height:36px;margin-bottom:4px}
+ .annual-home .annual-head{min-height:42px;margin-bottom:8px}
+ .annual-home .annual-head .month-trigger{padding-block:2px}
+ .annual-home .annual-grid{height:clamp(460px,calc(100dvh - 252px),760px);grid-template-rows:repeat(3,minmax(0,1fr));gap:8px}
+ .annual-home .annual-month{display:grid;grid-template-rows:auto minmax(0,1fr);padding:7px 10px;min-height:0}
+ .annual-home .annual-month-title{padding:2px 3px 4px;gap:2px}
+ .annual-home .annual-days{grid-template-rows:15px repeat(6,minmax(0,1fr));gap:1px 2px;min-height:0}
+ .annual-home .annual-weekday{padding:0;line-height:15px}
+ .annual-home .annual-day{min-height:0;padding:0}
+ .annual-home .annual-day strong{font-size:12px;line-height:13px}
+ .annual-home .annual-markers{min-height:13px;gap:2px}
+ .annual-home .annual-markers svg{width:13px;height:13px}
+ .annual-home .annual-markers small{font-size:9px;line-height:11px}
+ .annual-home .legend{margin-top:8px;padding:8px 0 2px}
+}
+/* Short desktop viewports use inline markers to retain date legibility. */
+@media(min-width:1200px) and (max-height:860px){
+ .annual-home .annual-day{flex-direction:row;gap:2px}
+ .annual-home .annual-markers:empty{display:none}
+ .annual-home .annual-markers svg{width:12px;height:12px}
+ .annual-home .annual-markers small{font-size:8px}
+}
+@media(min-width:1200px) and (max-width:1450px) and (max-height:860px){
+ .annual-home .annual-markers svg:nth-of-type(n+2),.annual-home .annual-more{display:none}
+ .annual-home .annual-compact-more{display:inline}
+ .annual-home .annual-day strong{font-size:11px}
+ .annual-home .annual-markers{gap:1px}
+ .annual-home .annual-markers small{font-size:7px}
+}
