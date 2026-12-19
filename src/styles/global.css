@@ -264,3 +264,31 @@
 .compact-advanced .reminder-preview{gap:6px;padding:8px}
 .compact-advanced .schedule-preview-row{gap:2px;padding-top:6px}
 @media(max-width:350px){.on-day-row span{font-size:11px}.on-day-row strong{font-size:11px}.event-editor .advance-chips button{font-size:10px}}
+
+/* Clean event-day row and comfortably separated advanced reminder controls. */
+.on-day-reminder,.on-day-reminder.enabled{border:0;background:transparent;padding:2px 0 5px;border-radius:0}
+.on-day-row{flex-wrap:wrap}
+.on-day-row strong{flex:0 1 auto}
+.on-day-row span{margin-left:4px}
+.on-day-hint{margin:4px 0 0;font-size:11px;line-height:1.4}
+.advanced-heading-row{display:flex;align-items:center;gap:7px;border-top:1px solid var(--line);padding-top:5px;margin-top:2px;min-width:0}
+.advanced-heading-row .compact-advanced-toggle{border:0;margin:0;padding:3px 0;flex:1;min-width:0}
+.advanced-heading-row .compact-advanced-toggle small{white-space:normal;line-height:1.25}
+.advanced-reset{font-size:11px;flex:none;padding:6px 0}
+.advanced-chevron{display:grid;place-items:center;width:26px;height:34px;color:var(--muted);flex:none;padding:0}
+.advanced-chevron .open{transform:rotate(180deg)}
+.event-editor .compact-advanced{gap:11px}
+.per-reminder{padding-top:11px;gap:5px}
+.per-reminder:first-child{border-top:0;padding-top:2px}
+.per-reminder .inline-reminder-time{padding-bottom:3px}
+.reminder-time-control{display:grid;gap:3px;font-size:11px;font-weight:600;min-width:0}
+.reminder-time-trigger{display:flex;align-items:center;gap:4px;min-height:36px;width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 8px;font-size:12px;font-weight:500;text-align:left}
+.reminder-time-trigger span{flex:1;white-space:nowrap}
+.reminder-time-trigger svg{color:var(--muted)}
+.reminder-time-trigger[aria-expanded=true]{border-color:var(--accent)}
+.reminder-clock-picker{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px}
+.reminder-clock-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:6px;align-items:end}
+.event-editor .reminder-clock-fields label{font-size:11px;gap:3px}
+.event-editor .reminder-clock-fields select{min-height:38px;padding:6px;font-size:12px}
+.clock-done{background:var(--green);color:white;border-radius:7px;min-height:38px;font-size:12px;font-weight:600;padding:6px 9px}
+@media(max-width:380px){.reminder-time-trigger{gap:3px;padding-inline:5px}.reminder-time-trigger svg:first-of-type{display:none}.advanced-heading-row{gap:4px}.advanced-reset{font-size:10px}.advanced-chevron{width:22px}}

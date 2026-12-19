@@ -5,6 +5,15 @@ export const ZONES=[['local','Device local time'],['Asia/Kathmandu','Nepal time'
 export const defaultCelebrationZone=(c:Calendar)=>c==='BS'?'Asia/Kathmandu':'local';
 export const celebrationZone=(e:EventRecord)=>e.celebrationZone??defaultCelebrationZone(e.calendar);
 export const resolveZone=(z:string)=>z==='local'?Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC':z;
+const offsetFormatters=new Map<string,Intl.DateTimeFormat>();
+export function zoneOffsetLabel(zone:string,instant:Date){
+ try{
+  const z=resolveZone(zone);let formatter=offsetFormatters.get(z);
+  if(!formatter){formatter=new Intl.DateTimeFormat('en-US',{timeZone:z,timeZoneName:'longOffset'});offsetFormatters.set(z,formatter)}
+  const offset=formatter.formatToParts(instant).find(p=>p.type==='timeZoneName')?.value;
+  return offset==='GMT'?'UTC+00:00':offset?.replace('GMT','UTC')??'';
+ }catch{return ''}
+}
 export const ON_DAY='On the day';
 export function reminderLabel(e:EventRecord,label:string){return label!==ON_DAY?label:e.type==='Birthday'?'On birthday':e.type==='Anniversary'?'On anniversary':'On event day'}
 export function defaultReminder(e:EventRecord,label:string):Required<ReminderPreference>{return label===ON_DAY?{time:e.type==='Birthday'?'00:00':'07:00',zone:celebrationZone(e)}:{time:'09:00',zone:'local'}}

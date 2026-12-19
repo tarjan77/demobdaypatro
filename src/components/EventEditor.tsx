@@ -1,9 +1,9 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
-import {Bell,Camera,Cake,Check,ChevronDown,Heart,NotebookPen,Star,SlidersHorizontal,Trash2,X,CalendarDays,Info} from 'lucide-react';
+import {Bell,Camera,Cake,Check,ChevronDown,Clock,Heart,NotebookPen,Star,SlidersHorizontal,Trash2,X,CalendarDays,Info} from 'lucide-react';
 import {type Calendar,type EventRecord,type EventType,format,months,nextOccurrence,other,parts,today,validDate,daysInMonth,maxRecurringDay,key,safeFormat} from '../lib/calendar';
 
 const types=[{name:'Birthday' as const,Icon:Cake},{name:'Anniversary' as const,Icon:Heart},{name:'Other' as const,Icon:Star}];
-import {REMINDER_OPTIONS,ON_DAY,availableZones,defaultReminder,reminderPreference,reminderLabel,celebrationZone,zoneLabel,timeLabel,nextCelebration,reminderJobs,resolveZone,reminderClock,reminderDate,dateRelation} from '../lib/reminders';
+import {REMINDER_OPTIONS,ON_DAY,availableZones,defaultReminder,reminderPreference,reminderLabel,celebrationZone,zoneLabel,zoneOffsetLabel,timeLabel,nextCelebration,reminderJobs,resolveZone,reminderClock,reminderDate,dateRelation} from '../lib/reminders';
 export {REMINDER_OPTIONS} from '../lib/reminders';
 export function eventName(e:EventRecord){const name=e.name.trim();return e.type==='Birthday'&&!/\bbirthday\b/i.test(name)?`${name}’s birthday`:name}
 
@@ -29,7 +29,7 @@ export default function EventEditor({initial,editing,events,onSave,onClose,onDel
  const [draft,setDraft]=useState<EventRecord>(()=>({...initial,reminders:[...initial.reminders]}));
  const [advanced,setAdvanced]=useState(false),[notesOpen,setNotesOpen]=useState(!!initial.notes),[error,setError]=useState(''),[photoBusy,setPhotoBusy]=useState(false),[photoError,setPhotoError]=useState('');
  const overlay=useRef<HTMLDivElement>(null),dialog=useRef<HTMLElement>(null),photoInput=useRef<HTMLInputElement>(null),swipeStart=useRef<number|null>(null);
- const [scheduleOpen,setScheduleOpen]=useState(false),[zoneSearch,setZoneSearch]=useState('');
+ const [scheduleOpen,setScheduleOpen]=useState(false),[timePicker,setTimePicker]=useState<string|null>(null);
  const [help,setHelp]=useState(false),[helpBelow,setHelpBelow]=useState(false),[fieldError,setFieldError]=useState('');
  const helpArea=useRef<HTMLDivElement>(null),editorBody=useRef<HTMLDivElement>(null);
  const now=today(),nowKey=key(now);
@@ -56,7 +56,7 @@ export default function EventEditor({initial,editing,events,onSave,onClose,onDel
  function toggleHelp(){const rect=helpArea.current?.getBoundingClientRect(),body=editorBody.current?.getBoundingClientRect();setHelpBelow(!!rect&&!!body&&rect.top-body.top<175&&body.bottom-rect.bottom>rect.top-body.top);setHelp(v=>!v)}
 
  const dirty=JSON.stringify(draft)!==JSON.stringify(initial);
- const dismiss=()=>{if(help){setHelp(false);return}if((!dirty&&!photoBusy)||window.confirm('Discard unsaved changes?'))onClose()};
+ const dismiss=()=>{if(help){setHelp(false);return}if(timePicker){setTimePicker(null);return}if((!dirty&&!photoBusy)||window.confirm('Discard unsaved changes?'))onClose()};
  const dismissRef=useRef(dismiss);dismissRef.current=dismiss;
  useEffect(()=>{const previous=document.activeElement as HTMLElement|null;const oldOverflow=document.body.style.overflow;document.body.style.overflow='hidden';dialog.current?.focus();
  const keydown=(e:KeyboardEvent)=>{if(e.key==='Escape'){e.preventDefault();dismissRef.current();return}if(e.key!=='Tab')return;
@@ -65,6 +65,10 @@ export default function EventEditor({initial,editing,events,onSave,onClose,onDel
  function patch(update:Partial<EventRecord>){setDraft(d=>({...d,...update}));setError('');setFieldError('')}
  function toggleReminder(label:string){patch({reminders:draft.reminders.includes(label)?draft.reminders.filter(r=>r!==label):[...draft.reminders,label]})}
  function changePreference(label:string,field:'time'|'zone',value:string){if(!value)return;const def=defaultReminder(draft,label),pref={...draft.reminderPreferences?.[label]};if(value===def[field])delete pref[field];else pref[field]=value;patch({reminderPreferences:{...draft.reminderPreferences,[label]:pref}})}
+ function changeClockPart(label:string,time:string,part:'hour'|'minute'|'period',value:string){
+  const [h,m]=time.split(':').map(Number);const hour=part==='hour'?Number(value)%12+(h>=12?12:0):part==='period'?h%12+(value==='PM'?12:0):h;
+  const minute=part==='minute'?Number(value):m;changePreference(label,'time',`${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}`);
+ }
  function chooseType(type:EventType){if(type!==draft.type){setHelp(false);patch({type,repeat:type!=='Other'})}}
  function changeCalendar(calendar:Calendar){
   if(calendar===draft.calendar)return;
@@ -115,10 +119,32 @@ export default function EventEditor({initial,editing,events,onSave,onClose,onDel
       <div className="advance-heading"><strong>Advance reminders</strong>{hasAdvance&&<small>{advanceCustom?'Custom times':'9:00 AM · Local time'}</small>}</div>
       <div className="reminder-chips advance-chips">{REMINDER_OPTIONS.filter(r=>r!==ON_DAY).map(value=>{const active=draft.reminders.includes(value);return <button type="button" key={value} className={active?'selected':''} aria-pressed={active} onClick={()=>toggleReminder(value)}>{active&&<Check size={13}/>}<span>{value}</span></button>})}</div>
       {draft.reminders.length>0&&<>
-      <button type="button" className="editor-expand compact-advanced-toggle" aria-expanded={advanced} onClick={()=>setAdvanced(!advanced)}><SlidersHorizontal size={18}/><span><strong>Advanced settings</strong><small>Customize times and time zones</small></span><ChevronDown size={16} className={advanced?'open':''}/></button>
+      <div className="advanced-heading-row">
+       <button type="button" className="editor-expand compact-advanced-toggle" aria-expanded={advanced} onClick={()=>{setAdvanced(!advanced);setTimePicker(null)}}><SlidersHorizontal size={18}/><span><strong>Advanced settings</strong><small>Customize notification times and time zones</small></span></button>
+       {advanced&&<button type="button" className="text-button advanced-reset" onClick={()=>{patch({reminderPreferences:{}});setTimePicker(null)}}>Reset to defaults</button>}
+       <button type="button" className="advanced-chevron" aria-label={advanced?'Collapse advanced settings':'Expand advanced settings'} aria-expanded={advanced} onClick={()=>{setAdvanced(!advanced);setTimePicker(null)}}><ChevronDown size={16} className={advanced?'open':''}/></button>
+      </div>
       {advanced&&<div className="editor-advanced reminder-advanced compact-advanced">
-       <div className="reminder-advanced-toolbar"><input type="search" aria-label="Search time zones" placeholder="Search time zones (optional)" value={zoneSearch} onChange={e=>setZoneSearch(e.target.value)}/><button type="button" className="text-button" onClick={()=>patch({reminderPreferences:{}})}>Reset to defaults</button></div>
-       {selectedReminders.map(label=>{const pref=reminderPreference(draft,label);const q=zoneSearch.trim().toLowerCase();const matching=zones.filter(([z,n])=>z===pref.zone||!q||z.toLowerCase().includes(q)||n.toLowerCase().includes(q));return <div key={label} className="per-reminder"><strong>{reminderLabel(draft,label)}</strong><div className="per-reminder-fields"><label>Time<input name={'reminder-'+label} type="time" value={pref.time} onChange={e=>changePreference(label,'time',e.target.value)}/></label><label>Time zone<select value={pref.zone} onChange={e=>changePreference(label,'zone',e.target.value)}>{!matching.some(([z])=>z===pref.zone)&&<option value={pref.zone}>{shortZone(pref.zone)}</option>}{matching.map(([z,n])=><option key={z} value={z}>{n}</option>)}</select></label></div>{inlineTime(label)}</div>})}
+       {selectedReminders.map(label=>{
+        const pref=reminderPreference(draft,label),job=schedule.find(j=>j.label===label),instant=job?.instant??new Date();
+        const [hour,minute]=pref.time.split(':').map(Number),open=timePicker===label;
+        const zoneText=(z:string,n:string)=>{const offset=zoneOffsetLabel(z,instant);return offset?n+' ('+offset+')':n};
+        return <div key={label} className="per-reminder">
+         <strong>{reminderLabel(draft,label)}</strong>
+         <div className="per-reminder-fields">
+          <div className="reminder-time-control"><span>Time</span><button type="button" className="reminder-time-trigger" name={'reminder-'+label} aria-label={'Choose time for '+reminderLabel(draft,label)} aria-expanded={open} onClick={()=>setTimePicker(open?null:label)}><span>{timeLabel(pref.time)}</span><Clock size={14}/><ChevronDown size={13}/></button></div>
+          <label>Time zone<select value={pref.zone} onChange={e=>changePreference(label,'zone',e.target.value)}>{!zones.some(([z])=>z===pref.zone)&&<option value={pref.zone}>{zoneText(pref.zone,shortZone(pref.zone))}</option>}{zones.map(([z,n])=><option key={z} value={z}>{zoneText(z,n)}</option>)}</select></label>
+         </div>
+         {open&&<div className="reminder-clock-picker" role="group" aria-label="Select notification time">
+          <div className="reminder-clock-fields">
+           <label>Hour<select value={hour%12||12} onChange={e=>changeClockPart(label,pref.time,'hour',e.target.value)}>{Array.from({length:12},(_,i)=>i+1).map(h=><option key={h} value={h}>{h}</option>)}</select></label>
+           <label>Minute<select value={minute} onChange={e=>changeClockPart(label,pref.time,'minute',e.target.value)}>{Array.from({length:60},(_,i)=>i).map(m=><option key={m} value={m}>{String(m).padStart(2,'0')}</option>)}</select></label>
+           <label>AM / PM<select value={hour>=12?'PM':'AM'} onChange={e=>changeClockPart(label,pref.time,'period',e.target.value)}><option>AM</option><option>PM</option></select></label>
+           <button type="button" className="clock-done" onClick={()=>setTimePicker(null)}>Done</button>
+          </div>
+         </div>}
+         {inlineTime(label)}
+        </div>})}
        {schedule.length>0&&<><button type="button" className="editor-expand reminder-schedule-toggle" aria-expanded={scheduleOpen} onClick={()=>setScheduleOpen(!scheduleOpen)}><CalendarDays size={17}/><span><strong>{scheduleOpen?'Hide':'View'} notification schedule</strong></span><ChevronDown size={15} className={scheduleOpen?'open':''}/></button>
         {scheduleOpen&&<div className="reminder-preview">{schedule.map(job=><div className="schedule-preview-row" key={job.id}><strong>{reminderLabel(draft,job.label)}{+job.instant<Date.now()?' · Passed':''}</strong><span>{reminderDate(job.instant,'local')} · {reminderClock(job.instant,'local')} local</span>{resolveZone(job.zone)!==resolveZone('local')&&<small>{zoneLabel(job.zone)}: {reminderDate(job.instant,job.zone)} · {reminderClock(job.instant,job.zone)}</small>}</div>)}</div>}</>}
       </div>}
