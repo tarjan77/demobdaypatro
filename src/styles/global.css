@@ -292,3 +292,7 @@
 .event-editor .reminder-clock-fields select{min-height:38px;padding:6px;font-size:12px}
 .clock-done{background:var(--green);color:white;border-radius:7px;min-height:38px;font-size:12px;font-weight:600;padding:6px 9px}
 @media(max-width:380px){.reminder-time-trigger{gap:3px;padding-inline:5px}.reminder-time-trigger svg:first-of-type{display:none}.advanced-heading-row{gap:4px}.advanced-reset{font-size:10px}.advanced-chevron{width:22px}}
+
+.settings .settings-default-event-day{display:flex;align-items:center;gap:8px;margin:8px 0 12px;font-size:13px}
+.settings-default-event-day input{flex:none}
+.settings-additional-label{display:block;font-size:13px;margin-bottom:6px}

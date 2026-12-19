@@ -3,7 +3,7 @@ import {Bell,Camera,Cake,Check,ChevronDown,Clock,Heart,NotebookPen,Star,SlidersH
 import {type Calendar,type EventRecord,type EventType,format,months,nextOccurrence,other,parts,today,validDate,daysInMonth,maxRecurringDay,key,safeFormat} from '../lib/calendar';
 
 const types=[{name:'Birthday' as const,Icon:Cake},{name:'Anniversary' as const,Icon:Heart},{name:'Other' as const,Icon:Star}];
-import {REMINDER_OPTIONS,ON_DAY,availableZones,defaultReminder,reminderPreference,reminderLabel,celebrationZone,zoneLabel,zoneOffsetLabel,timeLabel,nextCelebration,reminderJobs,resolveZone,reminderClock,reminderDate,dateRelation} from '../lib/reminders';
+import {ADDITIONAL_REMINDER_OPTIONS,ADDITIONAL_ON_DAY,ON_DAY,availableZones,defaultReminder,reminderPreference,reminderLabel,celebrationZone,zoneLabel,zoneOffsetLabel,timeLabel,nextCelebration,reminderJobs,resolveZone,reminderClock,reminderDate,dateRelation} from '../lib/reminders';
 export {REMINDER_OPTIONS} from '../lib/reminders';
 export function eventName(e:EventRecord){const name=e.name.trim();return e.type==='Birthday'&&!/\bbirthday\b/i.test(name)?`${name}’s birthday`:name}
 
@@ -39,15 +39,16 @@ export default function EventEditor({initial,editing,events,onSave,onClose,onDel
  const next=dateValid&&draft.repeat?nextCelebration(draft):null;
  const convertedDate=draft.repeat?next:original,converted=convertedDate?safeFormat(convertedDate,other(draft.calendar)):null,age=milestone(draft,next);
  const scheduleDate=dateValid?nextCelebration(draft):null;
+ const allJobs=scheduleDate?reminderJobs(draft,scheduleDate,false):[];
  const schedule=scheduleDate?reminderJobs(draft,scheduleDate):[];
- const hasOnDay=draft.reminders.includes(ON_DAY),hasAdvance=draft.reminders.some(r=>r!==ON_DAY);
+ const hasOnDay=draft.reminders.includes(ON_DAY);
  const onDay=reminderPreference(draft,ON_DAY),dayTitle=reminderLabel(draft,ON_DAY);
  const shortZone=(z:string)=>z==='local'?'Local time':zoneLabel(z);
  const dayHint=onDay.time==='00:00'&&resolveZone(onDay.zone)===resolveZone(celebrationZone(draft))?`At midnight${onDay.zone==='Asia/Kathmandu'?' in Nepal':onDay.zone==='local'?'':' ('+shortZone(onDay.zone)+')'}, when the special day begins.`:`On the date of the ${draft.type==='Birthday'?'birthday':draft.type==='Anniversary'?'anniversary':'event'}.`;
  const zones=useMemo(availableZones,[]);
- const selectedReminders=[ON_DAY,...REMINDER_OPTIONS.filter(r=>r!==ON_DAY)].filter(r=>draft.reminders.includes(r));
+ const selectedReminders=[ON_DAY,...ADDITIONAL_REMINDER_OPTIONS].filter(r=>draft.reminders.includes(r));
  const advanceCustom=selectedReminders.some(r=>r!==ON_DAY&&(reminderPreference(draft,r).time!=='09:00'||reminderPreference(draft,r).zone!=='local'));
- function inlineTime(label:string){const job=schedule.find(j=>j.label===label);if(!job)return null;const target=resolveZone(job.zone)===resolveZone('local')?celebrationZone(draft):'local';if(resolveZone(job.zone)===resolveZone(target))return null;return <small className="inline-reminder-time">{reminderDate(job.instant,target)} · {reminderClock(job.instant,target)} {target==='local'?'local':shortZone(target)} ({dateRelation(job.instant,job.zone,target).toLowerCase()})</small>}
+ function inlineTime(label:string){const job=allJobs.find(j=>j.label===label);if(!job)return null;const target=resolveZone(job.zone)===resolveZone('local')?celebrationZone(draft):'local';if(resolveZone(job.zone)===resolveZone(target))return null;return <small className="inline-reminder-time">{reminderDate(job.instant,target)} · {reminderClock(job.instant,target)} {target==='local'?'local':shortZone(target)} ({dateRelation(job.instant,job.zone,target).toLowerCase()})</small>}
  const canMiss=draft.repeat&&(draft.calendar==='AD'?draft.month===1&&draft.day===29:draft.day>=30);
  const yearHint=!draft.repeat?'A year is required for a one-time event.':draft.type==='Birthday'?'Add the birth year to see their age on upcoming birthdays.':draft.type==='Anniversary'?'Add the original year to see how many years you’re celebrating.':'The year is optional for events that repeat annually.';
  const eventLabel=draft.type==='Birthday'?'birthday':draft.type==='Anniversary'?'anniversary':'event';
@@ -116,8 +117,8 @@ export default function EventEditor({initial,editing,events,onSave,onClose,onDel
        <label className="on-day-row"><input className="editor-switch" type="checkbox" checked={hasOnDay} onChange={()=>toggleReminder(ON_DAY)}/><strong>{dayTitle}</strong>{hasOnDay&&<span>{timeLabel(onDay.time)} · {shortZone(onDay.zone)}</span>}</label>
        {hasOnDay&&<small className="on-day-hint">{dayHint}</small>}
       </div>
-      <div className="advance-heading"><strong>Advance reminders</strong>{hasAdvance&&<small>{advanceCustom?'Custom times':'9:00 AM · Local time'}</small>}</div>
-      <div className="reminder-chips advance-chips">{REMINDER_OPTIONS.filter(r=>r!==ON_DAY).map(value=>{const active=draft.reminders.includes(value);return <button type="button" key={value} className={active?'selected':''} aria-pressed={active} onClick={()=>toggleReminder(value)}>{active&&<Check size={13}/>}<span>{value}</span></button>})}</div>
+      <div className="advance-heading"><strong>Additional reminders</strong><small>{advanceCustom?'Custom times':'9:00 AM · Local time'}</small></div>
+      <div className="reminder-chips advance-chips">{ADDITIONAL_REMINDER_OPTIONS.map(value=>{const active=draft.reminders.includes(value);return <button type="button" key={value} className={active?'selected':''} aria-pressed={active} onClick={()=>toggleReminder(value)}>{active&&<Check size={13}/>}<span>{value===ADDITIONAL_ON_DAY?'On the day':value}</span></button>})}</div>
       {draft.reminders.length>0&&<>
       <div className="advanced-heading-row">
        <button type="button" className="editor-expand compact-advanced-toggle" aria-expanded={advanced} onClick={()=>{setAdvanced(!advanced);setTimePicker(null)}}><SlidersHorizontal size={18}/><span><strong>Advanced settings</strong><small>Customize notification times and time zones</small></span></button>
@@ -126,7 +127,7 @@ export default function EventEditor({initial,editing,events,onSave,onClose,onDel
       </div>
       {advanced&&<div className="editor-advanced reminder-advanced compact-advanced">
        {selectedReminders.map(label=>{
-        const pref=reminderPreference(draft,label),job=schedule.find(j=>j.label===label),instant=job?.instant??new Date();
+        const pref=reminderPreference(draft,label),job=allJobs.find(j=>j.label===label),instant=job?.instant??new Date();
         const [hour,minute]=pref.time.split(':').map(Number),open=timePicker===label;
         const zoneText=(z:string,n:string)=>{const offset=zoneOffsetLabel(z,instant);return offset?n+' ('+offset+')':n};
         return <div key={label} className="per-reminder">

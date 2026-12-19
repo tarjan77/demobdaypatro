@@ -1,6 +1,10 @@
 import {addDays,civil,daysInMonth,daysBetween,key,monthStart,nextOccurrence,parts,validDate,type Calendar,type EventRecord,type ReminderPreference} from './calendar';
 
-export const REMINDER_OPTIONS=['1 month before','2 weeks before','1 week before','3 days before','1 day before','On the day'];
+// Keep the original event-day key for compatibility with saved events.
+export const ON_DAY='On the day';
+export const ADDITIONAL_ON_DAY='On the day (additional)';
+export const ADDITIONAL_REMINDER_OPTIONS=['1 month before','2 weeks before','1 week before','3 days before','1 day before',ADDITIONAL_ON_DAY];
+export const REMINDER_OPTIONS=[...ADDITIONAL_REMINDER_OPTIONS,ON_DAY];
 export const ZONES=[['local','Device local time'],['Asia/Kathmandu','Nepal time'],['America/New_York','New York'],['America/Chicago','Chicago'],['America/Denver','Denver'],['America/Los_Angeles','Los Angeles'],['Europe/London','London'],['Australia/Perth','Perth'],['Australia/Sydney','Sydney'],['Asia/Kolkata','India'],['UTC','UTC']];
 export const defaultCelebrationZone=(c:Calendar)=>c==='BS'?'Asia/Kathmandu':'local';
 export const celebrationZone=(e:EventRecord)=>e.celebrationZone??defaultCelebrationZone(e.calendar);
@@ -14,7 +18,6 @@ export function zoneOffsetLabel(zone:string,instant:Date){
   return offset==='GMT'?'UTC+00:00':offset?.replace('GMT','UTC')??'';
  }catch{return ''}
 }
-export const ON_DAY='On the day';
 export function reminderLabel(e:EventRecord,label:string){return label!==ON_DAY?label:e.type==='Birthday'?'On birthday':e.type==='Anniversary'?'On anniversary':'On event day'}
 export function defaultReminder(e:EventRecord,label:string):Required<ReminderPreference>{return label===ON_DAY?{time:e.type==='Birthday'?'00:00':'07:00',zone:celebrationZone(e)}:{time:'09:00',zone:'local'}}
 export function reminderPreference(e:EventRecord,label:string):Required<ReminderPreference>{const d=defaultReminder(e,label),p=e.reminderPreferences?.[label];return {time:p?.time??d.time,zone:p?.zone??d.zone}}
@@ -58,18 +61,23 @@ export function zonedInstant(day:Date,time:string,zone:string){const [h,m]=time.
 export function formatInstant(instant:Date,zone='local'){return new Intl.DateTimeFormat('en-US',{timeZone:resolveZone(zone),month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(instant)}
 export function nextCelebration(e:EventRecord,now=new Date()){try{return nextOccurrence(e,dayInZone(now,celebrationZone(e)))}catch{return null}}
 export function bounds(e:EventRecord,date:Date){const z=celebrationZone(e);return {start:zonedInstant(date,'00:00',z),end:zonedInstant(addDays(date,1),'00:00',z)}}
-export function advanceDate(e:EventRecord,date:Date,label:string){if(label==='1 month before'){const p=parts(date,e.calendar),prev=parts(monthStart(date,e.calendar,-1),e.calendar);return validDate(prev.y,prev.m,Math.min(p.d,daysInMonth(prev.y,prev.m,e.calendar)),e.calendar)}const n:Record<string,number>={'2 weeks before':14,'1 week before':7,'3 days before':3,'1 day before':1,'On the day':0};return label in n?addDays(date,-n[label]):null}
+export function advanceDate(e:EventRecord,date:Date,label:string){if(label==='1 month before'){const p=parts(date,e.calendar),prev=parts(monthStart(date,e.calendar,-1),e.calendar);return validDate(prev.y,prev.m,Math.min(p.d,daysInMonth(prev.y,prev.m,e.calendar)),e.calendar)}const n:Record<string,number>={'2 weeks before':14,'1 week before':7,'3 days before':3,'1 day before':1,[ON_DAY]:0,[ADDITIONAL_ON_DAY]:0};return label in n?addDays(date,-n[label]):null}
 export type ReminderJob={id:string;eventId:string;occurrence:string;label:string;instant:Date;zone:string};
-export function reminderJobs(e:EventRecord,date:Date):ReminderJob[]{const jobs:ReminderJob[]=[];const occurrence=key(date);
+export function reminderJobs(e:EventRecord,date:Date,deduplicate=true):ReminderJob[]{const jobs:ReminderJob[]=[];const occurrence=key(date);
  for(const label of new Set(e.reminders)){try{const day=advanceDate(e,date,label);if(!day)continue;const {time,zone}=reminderPreference(e,label);const instant=zonedInstant(day,time,zone);jobs.push({id:`${e.id}|${occurrence}|${label}|${+instant}`,eventId:e.id,occurrence,label,instant,zone})}catch{}}
- return jobs.sort((a,b)=>+a.instant-+b.instant);
+ jobs.sort((a,b)=>+a.instant-+b.instant||Number(b.label===ON_DAY)-Number(a.label===ON_DAY));
+ return deduplicate?jobs.filter((job,i)=>i===0||+job.instant!==+jobs[i-1].instant):jobs;
+
 }
+// Deliver at most once for the same event, occurrence and instant, even if a
+// selected reminder is later renamed or disabled. Normalize existing saved IDs.
+export function reminderDeliveryKey(id:string){const segments=id.split('|');return segments.length===4?[segments[0],segments[1],segments[3]].join('|'):id}
 export function reminderMessage(e:EventRecord,job:ReminderJob){
  const name=e.name.trim(),subject=e.type==='Birthday'&&!/\bbirthday\b/i.test(name)?`${name}’s birthday`:name;
  const [y,m,d]=job.occurrence.split('-').map(Number),date=civil(y,m-1,d);
  let years=0;try{years=e.year?parts(date,e.calendar).y-Number(e.year):0}catch{}
  const dates=reminderDate(zonedInstant(date,'12:00','UTC'),'UTC');
- if(job.label!==ON_DAY){const interval=job.label.replace(' before','');return {title:`${subject} · ${interval} away`,body:years>0&&e.type==='Birthday'?`Turning ${years} on ${dates}.`:years>0&&e.type==='Anniversary'?`Celebrating ${years} years on ${dates}.`:`Coming up on ${dates}.`}}
+ if(job.label!==ON_DAY&&job.label!==ADDITIONAL_ON_DAY){const interval=job.label.replace(' before','');return {title:`${subject} · ${interval} away`,body:years>0&&e.type==='Birthday'?`Turning ${years} on ${dates}.`:years>0&&e.type==='Anniversary'?`Celebrating ${years} years on ${dates}.`:`Coming up on ${dates}.`}}
  const eventZone=celebrationZone(e),localDay=dayInZone(job.instant,eventZone),onDate=key(localDay)===key(date);
  const context=onDate&&eventZone!=='local'?` · ${zoneLabel(eventZone)}`:'';
  return {title:e.type==='Birthday'?`It’s ${subject}!`:e.type==='Anniversary'?`Happy anniversary — ${name}!`:name,body:e.type==='Birthday'?(years>0?`Turning ${years} today${context}.`:`A special day to send your best wishes${context}.`):e.type==='Anniversary'?(years>0?`Celebrating ${years} years${context}.`:`A special day to celebrate${context}.`):`Event date: ${dates}.`};
