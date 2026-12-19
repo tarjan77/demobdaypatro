@@ -1,5 +1,5 @@
 import {type Calendar,type EventRecord,type EventType,type ReminderPreference,parts,validDate,recurringMonthBounds,daysBetween,key,daysInMonth,monthStart} from './calendar';
-import {ON_DAY,REMINDER_OPTIONS,dayInZone,celebrationZone,nextCelebration,bounds,migrateReminders,eventStatus} from './reminders';
+import {ON_DAY,REMINDER_OPTIONS,dayInZone,celebrationZone,nextCelebration,bounds,migrateReminders,eventStatus,isCelebrationToday,type ReminderJob} from './reminders';
 
 export type DefaultTimes={birthday:string;other:string;additional:string};
 export const DEFAULT_TIMES:DefaultTimes={birthday:'00:00',other:'07:00',additional:'09:00'};
@@ -41,6 +41,25 @@ export function eventCountdown(e:EventRecord,date:Date,clock:Date){
   if(remainder&&m<12)pieces.push(units(remainder,'day'));
   return 'In '+pieces.join(', ');
  }catch{return 'Upcoming'}
+}
+// A homepage preview never hides a celebration currently underway. For an
+// explicitly selected day, show every matching event, also without truncation.
+export function homepageEventPreview<T extends {e:EventRecord;date:Date}>(rows:T[],clock:Date,selectedDay=false,limit=5){
+ const dated=rows.map(row=>({row,today:isCelebrationToday(row.e,row.date,clock)}));
+ const todayCount=dated.filter(x=>x.today).length;
+ const ordered=dated.sort((a,b)=>Number(b.today)-Number(a.today)||+a.row.date-+b.row.date).map(x=>x.row);
+ const visible=selectedDay?ordered:ordered.slice(0,Math.max(limit,todayCount));
+ return {visible,todayCount,hiddenCount:ordered.length-visible.length,scroll:visible.length>limit};
+}
+// Reminders are grouped by the actual notification date in the viewer's zone,
+// rather than the celebration date or the event's original calendar.
+export function groupReminderDays(jobs:ReminderJob[],zone='local'){
+ const groups=new Map<string,{day:Date;jobs:ReminderJob[]}>();
+ for(const job of [...jobs].sort((a,b)=>+a.instant-+b.instant)){
+  const day=dayInZone(job.instant,zone),id=key(day),group=groups.get(id);
+  if(group)group.jobs.push(job);else groups.set(id,{day,jobs:[job]});
+ }
+ return [...groups.entries()].map(([id,group])=>({id,...group}));
 }
 export function pastEventLabel(e:EventRecord,date:Date,clock:Date){
  const n=Math.max(0,daysBetween(date,dayInZone(clock,celebrationZone(e))));

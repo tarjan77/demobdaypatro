@@ -535,7 +535,7 @@
 .notification-status{padding:9px 12px;gap:9px}
 .notification-status>div{gap:2px}
 .reminder-schedule-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
-.reminder-schedule-entry{display:grid;grid-template-rows:auto 1fr;gap:7px;min-width:0}
+.reminder-schedule-entry{display:grid;gap:7px;min-width:0}
 .reminder-schedule-entry h3{font-size:13px;font-weight:650;color:var(--text)}
 .reminder-schedule-entry .reminder-timeline-event{min-height:72px}
 .reminder-local-time{align-self:center}
@@ -544,10 +544,6 @@
 .default-reminder-panel>.preference-line{min-height:36px}
 .default-reminder-panel .reminder-chips{max-width:none;width:100%;margin:0}
 .default-reminder-panel+.default-reminder-panel{border-top:1px solid var(--line);padding-top:14px}
-@media(max-width:799px){
- .same-reminder-date h3{display:none}
- .same-reminder-date{grid-template-rows:1fr;margin-top:-4px}
-}
 @media(min-width:800px){
  .reminder-schedule-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
 }
@@ -557,4 +553,26 @@
  .default-reminder-panel .reminder-chips{grid-template-columns:repeat(3,minmax(0,1fr))}
  .default-reminder-panel .reminder-chips button{padding:8px 5px;min-width:0}
  .default-reminder-panel .reminder-chips button span{white-space:normal}
+}
+
+/* Keep the homepage a preview. Overflow is reserved for busy celebration days
+   and explicitly selected dates, while actions stay outside the scroll area. */
+.preview-scroll-hint{font-size:12px;color:var(--muted);margin:0 0 8px}
+.homepage-event-overflow{max-height:min(420px,60dvh);overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:var(--muted) transparent;scrollbar-gutter:stable;padding:2px 4px 2px 2px;align-content:start}
+.homepage-event-overflow .event{min-height:max-content}
+.homepage-view-more{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;padding:12px 0 5px}
+.homepage-view-more+.desktop-add{margin-top:8px}
+
+/* Large-monitor home: use the screen while retaining comfortable outer gutters.
+   Let the five- or six-week month grid grow to fit the visible viewport. */
+@media(min-width:1250px){
+ .calendar-home>.top{padding-inline:max(4%,calc((100% - 1840px)/2))}
+ .calendar-home>main{width:92%;max-width:1840px;padding-inline:0;padding-bottom:24px}
+ .calendar-home .layout{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(24px,2vw,38px);align-items:start}
+ .calendar-home .calendar-area{min-width:0}
+ .calendar-home .date-grid{--calendar-weeks:5;grid-auto-rows:clamp(64px,calc((100dvh - 334px)/var(--calendar-weeks)),156px)}
+ .calendar-home .date-grid[data-weeks="4"]{--calendar-weeks:4}
+ .calendar-home .date-grid[data-weeks="6"]{--calendar-weeks:6}
+ .calendar-home .date-grid .day{aspect-ratio:auto;min-height:0}
+ .calendar-home .date-grid .day strong{font-size:clamp(23px,1.5vw,29px)}
 }

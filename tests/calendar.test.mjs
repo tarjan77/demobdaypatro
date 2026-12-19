@@ -133,3 +133,24 @@ assert.equal(c.eventCountdown(countdownEvent,civil('2027-02-22'),countdownNow),'
 assert.equal(c.eventCountdown(countdownEvent,civil('2027-12-14'),countdownNow),'In 11 months, 25 days');
 assert.equal(c.eventCountdown({...countdownEvent,celebrationZone:'Asia/Kathmandu'},civil('2026-12-19'),new Date('2026-12-18T18:15:00Z')),'Today in Nepal');
 console.log('PASS: human-readable countdowns and celebration time zones.');
+
+// Homepage never truncates today's celebrations, even across time zones.
+// Other upcoming events fill the five-card preview only if room remains.
+const previewDate=civil('2026-12-19'),previewNow=new Date('2026-12-19T12:00:00Z');
+const previewRow=(id,date,zone='Asia/Kathmandu')=>{const p=c.parts(date,'AD');return {e:{...event,id,calendar:'AD',month:p.m,day:p.d,year:'',celebrationZone:zone},date}};
+const todayRows=Array.from({length:8},(_,i)=>previewRow('today'+i,previewDate,i%2?'America/New_York':'Asia/Kathmandu'));
+const futureRows=Array.from({length:4},(_,i)=>previewRow('future'+i,c.addDays(previewDate,i+1)));
+let preview=c.homepageEventPreview([...futureRows,...todayRows],previewNow);
+assert.equal(preview.visible.length,8);assert.equal(preview.todayCount,8);assert.equal(preview.hiddenCount,4);assert.equal(preview.scroll,true);
+assert(preview.visible.every(x=>x.e.id.startsWith('today')));
+preview=c.homepageEventPreview([...futureRows,...todayRows.slice(0,2)],previewNow);
+assert.deepEqual(preview.visible.map(x=>x.e.id),['today0','today1','future0','future1','future2']);assert.equal(preview.hiddenCount,1);assert.equal(preview.scroll,false);
+preview=c.homepageEventPreview([...futureRows,...todayRows.slice(0,5)],previewNow);
+assert.equal(preview.visible.length,5);assert.equal(preview.scroll,false);assert.equal(preview.hiddenCount,4);
+preview=c.homepageEventPreview(Array.from({length:7},(_,i)=>previewRow('selected'+i,c.addDays(previewDate,3))),previewNow,true);
+assert.equal(preview.visible.length,7);assert.equal(preview.hiddenCount,0);assert.equal(preview.scroll,true);
+const jobAt=(id,instant,occurrence)=>({id,eventId:id,instant:new Date(instant),occurrence,label:c.ON_DAY,zone:'Asia/Kathmandu'});
+const grouped=c.groupReminderDays([jobAt('late','2027-01-17T18:15:00Z','2027-1-18'),jobAt('tomorrow','2026-12-20T14:00:00Z','2026-12-20'),jobAt('early','2027-01-17T14:00:00Z','2027-1-18')],'America/New_York');
+assert.deepEqual(grouped.map(g=>g.id),['2026-12-20','2027-1-17']);
+assert.deepEqual(grouped.map(g=>g.jobs.map(j=>j.id)),[['tomorrow'],['early','late']]);
+console.log('PASS: homepage preview retains every active celebration; reminders group by local notification date.');
