@@ -1,4 +1,5 @@
 import AppSelect from './AppSelect';
+import {type DefaultTimes,defaultTimePreferences} from '../lib/eventPages';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {Bell,Camera,Cake,Check,ChevronDown,Clock,Heart,NotebookPen,Star,SlidersHorizontal,Trash2,X,CalendarDays,Info} from 'lucide-react';
 import {type Calendar,type EventRecord,type EventType,format,months,nextOccurrence,other,parts,today,validDate,daysInMonth,recurringMonthBounds,supportedYear,BS_FIRST_YEAR,BS_LAST_YEAR,key,safeFormat} from '../lib/calendar';
@@ -25,8 +26,8 @@ async function avatarPhoto(file:File):Promise<string>{
  }finally{URL.revokeObjectURL(url)}
 }
 
-type Props={initial:EventRecord;seedYear?:string;editing:boolean;events:EventRecord[];onSave:(e:EventRecord)=>void;onClose:()=>void;onDelete:()=>void};
-export default function EventEditor({initial,seedYear,editing,events,onSave,onClose,onDelete}:Props){
+type Props={initial:EventRecord;seedYear?:string;defaultTimes:DefaultTimes;editing:boolean;events:EventRecord[];onSave:(e:EventRecord)=>void;onClose:()=>void;onDelete:()=>void};
+export default function EventEditor({initial,seedYear,defaultTimes,editing,events,onSave,onClose,onDelete}:Props){
  const [draft,setDraft]=useState<EventRecord>(()=>({...initial,reminders:[...initial.reminders]}));
  const [advanced,setAdvanced]=useState(false),[notesOpen,setNotesOpen]=useState(!!initial.notes),[error,setError]=useState(''),[photoBusy,setPhotoBusy]=useState(false),[photoError,setPhotoError]=useState('');
  const overlay=useRef<HTMLDivElement>(null),dialog=useRef<HTMLElement>(null),photoInput=useRef<HTMLInputElement>(null),swipeStart=useRef<number|null>(null);
@@ -62,7 +63,7 @@ export default function EventEditor({initial,seedYear,editing,events,onSave,onCl
  const dayHint=onDay.time==='00:00'&&resolveZone(onDay.zone)===resolveZone(celebrationZone(draft))?`At midnight${onDay.zone==='Asia/Kathmandu'?' in Nepal':onDay.zone==='local'?'':' ('+shortZone(onDay.zone)+')'}, when the special day begins.`:`On the date of the ${draft.type==='Birthday'?'birthday':draft.type==='Anniversary'?'anniversary':'event'}.`;
  const zones=useMemo(availableZones,[]);
  const selectedReminders=[ON_DAY,...ADDITIONAL_REMINDER_OPTIONS].filter(r=>draft.reminders.includes(r));
- const advanceCustom=selectedReminders.some(r=>r!==ON_DAY&&(reminderPreference(draft,r).time!=='09:00'||reminderPreference(draft,r).zone!=='local'));
+ const additional=selectedReminders.filter(r=>r!==ON_DAY).map(r=>reminderPreference(draft,r));const commonAdditional=additional[0]??{time:defaultTimes.additional,zone:'local'};const advanceCustom=additional.some(r=>r.time!==commonAdditional.time||r.zone!==commonAdditional.zone);
  function inlineTime(label:string){const job=allJobs.find(j=>j.label===label);if(!job)return null;const target=resolveZone(job.zone)===resolveZone('local')?celebrationZone(draft):'local';if(resolveZone(job.zone)===resolveZone(target))return null;return <small className="inline-reminder-time">{reminderDate(job.instant,target)} · {reminderClock(job.instant,target)} {target==='local'?'local':shortZone(target)} ({dateRelation(job.instant,job.zone,target).toLowerCase()})</small>}
  const canMiss=draft.repeat&&dateValid&&draft.day>bounds.min&&draft.day<=bounds.max;
  const yearHint=!draft.repeat?'Enter a year for this one-time event.':draft.type==='Birthday'?'Add the birth year to see their age on upcoming birthdays.':draft.type==='Anniversary'?'Add the original year to track anniversary milestones.':'The year is optional for events that repeat annually.';
@@ -90,7 +91,7 @@ export default function EventEditor({initial,seedYear,editing,events,onSave,onCl
   const [h,m]=time.split(':').map(Number);const hour=part==='hour'?Number(value)%12+(h>=12?12:0):part==='period'?h%12+(value==='PM'?12:0):h;
   const minute=part==='minute'?Number(value):m;changePreference(label,'time',`${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}`);
  }
- function chooseType(type:EventType){if(type!==draft.type){setHelp(false);patch({type,repeat:type!=='Other',...(type==='Other'&&!draft.year&&seedYear&&draft.calendar===initial.calendar?{year:seedYear}:{})})}}
+ function chooseType(type:EventType){if(type!==draft.type){setHelp(false);const oldDefault=defaultTimePreferences(draft.type,defaultTimes)[ON_DAY].time;const nextPref=!editing&&reminderPreference(draft,ON_DAY).time===oldDefault?{reminderPreferences:{...draft.reminderPreferences,[ON_DAY]:{...draft.reminderPreferences?.[ON_DAY],time:defaultTimePreferences(type,defaultTimes)[ON_DAY].time}}}:{};patch({type,...nextPref,repeat:type!=='Other',...(type==='Other'&&!draft.year&&seedYear&&draft.calendar===initial.calendar?{year:seedYear}:{})})}}
  function changeCalendar(calendar:Calendar){
   if(calendar===draft.calendar)return;
   setYearOpen(false);
@@ -150,12 +151,12 @@ export default function EventEditor({initial,seedYear,editing,events,onSave,onCl
        {hasOnDay&&<small className="on-day-hint">{dayHint}</small>}
        {hasOnDay&&onDayJob&&resolveZone(onDayJob.zone)!==resolveZone('local')&&<small className="on-day-local"><Clock size={13}/><span>Your time: {reminderDate(onDayJob.instant,'local')} · {reminderClock(onDayJob.instant,'local')}{dateRelation(onDayJob.instant,onDayJob.zone,'local')!=='Same day'?' ('+dateRelation(onDayJob.instant,onDayJob.zone,'local').toLowerCase()+')':''}{+onDayJob.instant<Date.now()?' · Passed':''}</span></small>}
       </div>
-      <div className="advance-heading"><strong>Additional reminders</strong><small>{advanceCustom?'Custom times':'9:00 AM · Local time'}</small></div>
+      <div className="advance-heading"><strong>Additional reminders</strong><small>{advanceCustom?'Custom times':timeLabel(commonAdditional.time)+' · '+shortZone(commonAdditional.zone)}</small></div>
       <div className="reminder-chips advance-chips">{ADDITIONAL_REMINDER_OPTIONS.map(value=>{const active=draft.reminders.includes(value);return <button type="button" key={value} className={active?'selected':''} aria-pressed={active} onClick={()=>toggleReminder(value)}>{active&&<Check size={13}/>}<span>{value===ADDITIONAL_ON_DAY?'On the day':value}</span></button>})}</div>
       {draft.reminders.length>0&&<>
       <div className="advanced-heading-row">
        <button type="button" className="editor-expand compact-advanced-toggle" aria-expanded={advanced} onClick={()=>{setAdvanced(!advanced);setTimePicker(null)}}><SlidersHorizontal size={18}/><span><strong>Advanced settings</strong><small>Customize notification times and time zones</small></span></button>
-       {advanced&&<button type="button" className="text-button advanced-reset" onClick={()=>{patch({reminderPreferences:{}});setTimePicker(null)}}>Reset to defaults</button>}
+       {advanced&&<button type="button" className="text-button advanced-reset" onClick={()=>{patch({reminderPreferences:defaultTimePreferences(draft.type,defaultTimes)});setTimePicker(null)}}>Reset to defaults</button>}
        <button type="button" className="advanced-chevron" aria-label={advanced?'Collapse advanced settings':'Expand advanced settings'} aria-expanded={advanced} onClick={()=>{setAdvanced(!advanced);setTimePicker(null)}}><ChevronDown size={16} className={advanced?'open':''}/></button>
       </div>
       {advanced&&<div className="editor-advanced reminder-advanced compact-advanced reveal-panel">

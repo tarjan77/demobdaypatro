@@ -1,0 +1,53 @@
+import {type Calendar,type EventRecord,type EventType,type ReminderPreference,parts,validDate,recurringMonthBounds,daysBetween,key} from './calendar';
+import {ON_DAY,REMINDER_OPTIONS,dayInZone,celebrationZone,nextCelebration,bounds,migrateReminders} from './reminders';
+
+export type DefaultTimes={birthday:string;other:string;additional:string};
+export const DEFAULT_TIMES:DefaultTimes={birthday:'00:00',other:'07:00',additional:'09:00'};
+export const DEFAULT_LABELS=['1 day before',ON_DAY];
+export const validClock=(v:unknown):v is string=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+export function cleanDefaultTimes(value:unknown):DefaultTimes{
+ const v=value&&typeof value==='object'?value as Partial<DefaultTimes>:{};
+ return {birthday:validClock(v.birthday)?v.birthday:DEFAULT_TIMES.birthday,other:validClock(v.other)?v.other:DEFAULT_TIMES.other,additional:validClock(v.additional)?v.additional:DEFAULT_TIMES.additional};
+}
+export function defaultTimePreferences(type:EventType,times:DefaultTimes):Record<string,ReminderPreference>{
+ return Object.fromEntries(REMINDER_OPTIONS.map(label=>[label,{time:label===ON_DAY?(type==='Birthday'?times.birthday:times.other):times.additional}]));
+}
+export function eventListEntry(e:EventRecord,primary:Calendar,clock:Date,history=false){
+ const date=e.repeat?nextCelebration(e,clock):validDate(Number(e.year),e.month,e.day,e.calendar);
+ if(!date)return null;
+ let past=false;try{past=!e.repeat&&clock>=bounds(e,date).end}catch{return null}
+ if(past&&!history){try{if(parts(date,primary).y!==parts(dayInZone(clock,'local'),primary).y)return null}catch{return null}}
+ return {e,date,past};
+}
+export function pastEventLabel(e:EventRecord,date:Date,clock:Date){
+ const n=Math.max(0,daysBetween(date,dayInZone(clock,celebrationZone(e))));
+ return n===0?'Earlier today':n===1?'Yesterday':n<60?n+' days ago':n<365?Math.floor(n/30)+' months ago':Math.floor(n/365)+(n<730?' year ago':' years ago');
+}
+export function eventMilestone(e:EventRecord,date:Date){
+ if(!e.repeat||!e.year||e.type==='Other')return '';
+ try{const age=parts(date,e.calendar).y-Number(e.year);return age>0?(e.type==='Birthday'?'Turning '+age:age+'-year anniversary'):''}catch{return ''}
+}
+const zoneValid=(z:unknown):z is string=>{if(typeof z!=='string')return false;if(z==='local')return true;try{new Intl.DateTimeFormat('en',{timeZone:z});return true}catch{return false}};
+const str=(x:unknown)=>typeof x==='string'?x:'';
+function validatedRecord(raw:unknown):EventRecord|null{
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;
+ const v=raw as Record<string,unknown>,name=str(v.name).trim(),year=str(v.year),calendar=v.calendar as Calendar,type=v.type as EventType,month=v.month as number,day=v.day as number;
+ if(!name||name.length>500||!['AD','BS'].includes(calendar)||!['Birthday','Anniversary','Other'].includes(type)||typeof v.repeat!=='boolean'||!Number.isInteger(month)||month<0||month>11||!Number.isInteger(day)||day<1||(!year&&!v.repeat))return null;
+ if(year){if(!/^\d{1,4}$/.test(year)||!validDate(Number(year),month,day,calendar))return null}
+ else if(day>recurringMonthBounds(month,calendar).max)return null;
+ if(!Array.isArray(v.reminders)||v.reminders.some(label=>typeof label!=='string'||!REMINDER_OPTIONS.includes(label)))return null;
+ const e:EventRecord={id:/^[a-zA-Z0-9_-]{1,100}$/.test(str(v.id))?str(v.id):crypto.randomUUID(),name,type,calendar,year,month,day,repeat:v.repeat,reminders:[...new Set(v.reminders as string[])],notes:str(v.notes).slice(0,10000),missingDate:v.missingDate==='last-day'?'last-day':'skip'};
+ if(zoneValid(v.celebrationZone))e.celebrationZone=v.celebrationZone;
+ if(typeof v.photo==='string'&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v.photo)&&v.photo.length<1500000)e.photo=v.photo;
+ if(v.reminderPreferences&&typeof v.reminderPreferences==='object'){
+  e.reminderPreferences={};for(const [label,p] of Object.entries(v.reminderPreferences)){if(!REMINDER_OPTIONS.includes(label)||!p||typeof p!=='object')continue;const pref:ReminderPreference={};if(validClock(p.time))pref.time=p.time;if(zoneValid(p.zone))pref.zone=p.zone;e.reminderPreferences[label]=pref}
+ }else{if(validClock(v.time))e.time=v.time;if(validClock(v.onDayTime))e.onDayTime=v.onDayTime;if(v.onDayMode==='midnight')e.onDayMode='midnight';if(zoneValid(v.zone)||v.zone==='celebration')e.zone=v.zone as string}
+ return migrateReminders(e);
+}
+const identity=(e:EventRecord)=>{const name=e.name.trim().toLowerCase().replace(/\s+/g,' '),date=e.repeat?null:validDate(Number(e.year),e.month,e.day,e.calendar);return JSON.stringify([name,e.type,e.repeat,date?key(date):[e.calendar,e.month,e.day,e.repeat?'':e.year]])};
+export function prepareEventImport(raw:unknown,existing:EventRecord[]){
+ if(!Array.isArray(raw))throw Error('Choose a Birthday Patro JSON backup containing an event list.');
+ const ids=new Set(existing.map(e=>e.id)),keys=new Set(existing.map(identity)),added:EventRecord[]=[];let invalid=0,duplicates=0;
+ for(const row of raw){const e=validatedRecord(row);if(!e){invalid++;continue}const k=identity(e);if(ids.has(e.id)||keys.has(k)){duplicates++;continue}ids.add(e.id);keys.add(k);added.push(e)}
+ return {added,invalid,duplicates};
+}

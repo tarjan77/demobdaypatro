@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildSync } from 'esbuild';
-const bundle=buildSync({stdin:{contents:"export * from './src/lib/calendar.ts'; export * from './src/lib/reminders.ts';",resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'esm',write:false}).outputFiles[0].text;
+const bundle=buildSync({stdin:{contents:"export * from './src/lib/calendar.ts'; export * from './src/lib/reminders.ts'; export * from './src/lib/eventPages.ts';",resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'esm',write:false}).outputFiles[0].text;
 const c=await import('data:text/javascript;base64,'+Buffer.from(bundle).toString('base64'));
 const anchors=JSON.parse(fs.readFileSync(new URL('./hamro-month-anchors.json',import.meta.url),'utf8'));
 const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
@@ -80,3 +80,32 @@ assert.equal(c.yearMonths(2083,'BS').flatMap(m=>m.cells).filter(d=>d&&c.matches(
 const oneTime={...event,year:'2083',repeat:false};
 assert.equal(c.yearMonths(2084,'BS').flatMap(m=>m.cells).filter(d=>d&&c.matches(oneTime,d)).length,0);
 console.log('PASS: annual calendar month boundaries, weekday alignment, unique days and recurrence matching.');
+
+// One-time events remain available in their original year, with explicit history access.
+const at=new Date('2026-12-19T12:00:00Z');
+const ended={...event,calendar:'AD',year:'2026',month:11,day:10,repeat:false};
+assert.equal(c.eventListEntry(ended,'AD',at).past,true);
+assert.equal(c.pastEventLabel(ended,civil('2026-12-10'),at),'9 days ago');
+assert.equal(c.eventListEntry({...ended,year:'2025'},'AD',at),null);
+assert.equal(c.eventListEntry({...ended,year:'2025'},'AD',at,true).past,true);
+assert.equal(c.eventListEntry({...ended,day:25},'AD',at).past,false);
+assert.equal(c.eventListEntry({...ended,repeat:true},'AD',at).date.getFullYear(),2027);
+const pastBS={...ended,calendar:'BS',year:'2083',month:0,day:1};
+assert.equal(c.eventListEntry(pastBS,'BS',at).past,true);
+assert.equal(c.eventListEntry({...pastBS,year:'2082'},'BS',at),null);
+assert.equal(c.eventMilestone({...event,calendar:'AD',year:'2000',month:11,day:19},civil('2026-12-19')),'Turning 26');
+const defaults=c.cleanDefaultTimes({birthday:'02:15',other:'08:00',additional:'10:30'});
+assert.equal(c.reminderPreference({...event,reminderPreferences:c.defaultTimePreferences('Birthday',defaults)},c.ON_DAY).time,'02:15');
+assert.equal(c.reminderPreference({...event,type:'Anniversary',reminderPreferences:c.defaultTimePreferences('Anniversary',defaults)},c.ON_DAY).time,'08:00');
+assert.equal(c.reminderPreference({...event,reminderPreferences:c.defaultTimePreferences('Birthday',defaults)},'1 day before').time,'10:30');
+assert.equal(c.reminderPreference(event,c.ON_DAY).time,'00:00');
+assert.deepEqual(c.cleanDefaultTimes({birthday:'99:99'}),c.DEFAULT_TIMES);
+const backup={...ended,id:'new-backup',name:'Valid import'};
+const imported=c.prepareEventImport([backup,{...backup,id:'duplicate'},{...backup,id:'bad-date',day:99},{...event,id:event.id}], [event]);
+assert.equal(imported.added.length,1);assert.equal(imported.invalid,1);assert.equal(imported.duplicates,2);
+assert.equal(imported.added[0].year,'2026');assert.throws(()=>c.prepareEventImport({},[]));
+console.log('PASS: current-year one-time events, older history, milestones, custom defaults and safe backup import.');
+const convertedBackup={...backup,id:'new-bs',calendar:'BS',year:'2083',month:7,day:24};
+const convertedDate=c.parts(civil('2026-12-10'),'BS');
+Object.assign(convertedBackup,{year:String(convertedDate.y),month:convertedDate.m,day:convertedDate.d});
+assert.equal(c.prepareEventImport([convertedBackup],[backup]).duplicates,1);
