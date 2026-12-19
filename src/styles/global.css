@@ -313,3 +313,31 @@
 .editor-conversion .conversion-date-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .conversion-milestone{background:var(--surface);border-radius:99px;padding:3px 7px;color:var(--accent);font-size:10px;font-weight:650;white-space:nowrap}
 @media(max-width:480px){.event-editor .editor-identity input:not([type=file]),.event-editor .editor-date-fields input,.event-editor .editor-date-fields select{font-size:16px}.editor-year-control button{width:23px}.event-editor .editor-year-control input{padding-left:5px}}
+
+/* App-owned select menu, shared by editor, calendar jump and settings. */
+.app-select{display:block;min-width:0;width:100%}
+.app-select-trigger{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-width:0;min-height:42px;padding:8px 10px;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--text);font-size:14px;font-weight:500;text-align:left}
+.app-select-trigger>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app-select-trigger>svg{color:var(--muted)}
+.app-select-trigger[aria-expanded=true]{border-color:var(--accent)}
+.app-select-trigger:disabled{opacity:.5;cursor:not-allowed}
+.app-select-options{position:fixed;z-index:1000;overflow:auto;overscroll-behavior:contain;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;box-shadow:0 8px 28px #10261d33;touch-action:pan-y}
+.app-select-option{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;padding:9px 10px;border-radius:7px;font-size:13px;line-height:1.35;color:var(--text);cursor:pointer}
+.app-select-option>span{min-width:0;overflow-wrap:anywhere}
+.app-select-option.active,.app-select-option:hover{background:var(--bg)}
+.app-select-option.chosen{background:var(--soft);color:var(--accent);font-weight:600}
+.app-select-option[aria-disabled=true]{opacity:.5;cursor:default}
+.event-editor .per-reminder-fields .app-select-trigger,.event-editor .reminder-clock-fields .app-select-trigger{min-height:36px;font-size:12px;padding:6px 8px}
+.editor-date-fields .app-select-trigger{padding:8px 6px;font-size:14px}
+.editor-date-fields .app-select-trigger>svg{width:12px}
+.confirmation-backdrop{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#10261d80;padding:16px}
+.confirmation-dialog{width:min(100%,370px);background:var(--surface);color:var(--text);border-radius:17px;border:1px solid var(--line);padding:21px;box-shadow:0 10px 42px #10261d45;display:grid;gap:11px}
+.confirmation-icon{width:43px;height:43px;border-radius:50%;display:grid;place-items:center;background:var(--bg);color:#b64040}
+.confirmation-icon.duplicate{color:var(--accent);background:var(--soft)}
+.confirmation-dialog h3{font-size:19px;letter-spacing:-.3px}
+.confirmation-dialog p{font-size:13px;line-height:1.5;color:var(--muted)}
+.confirmation-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:5px}
+.confirmation-actions button{min-height:43px;border-radius:9px;font-size:13px;font-weight:650;padding:9px 6px}
+.confirm-cancel{background:var(--bg);border:1px solid var(--line)}
+.confirm-action{color:#fff;background:#b64040}
+.confirm-action.positive{background:var(--green)}

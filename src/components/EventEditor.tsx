@@ -1,3 +1,4 @@
+import AppSelect from './AppSelect';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {Bell,Camera,Cake,Check,ChevronDown,Clock,Heart,NotebookPen,Star,SlidersHorizontal,Trash2,X,CalendarDays,Info} from 'lucide-react';
 import {type Calendar,type EventRecord,type EventType,format,months,nextOccurrence,other,parts,today,validDate,daysInMonth,recurringMonthBounds,supportedYear,BS_FIRST_YEAR,BS_LAST_YEAR,key,safeFormat} from '../lib/calendar';
@@ -31,6 +32,8 @@ export default function EventEditor({initial,editing,events,onSave,onClose,onDel
  const overlay=useRef<HTMLDivElement>(null),dialog=useRef<HTMLElement>(null),photoInput=useRef<HTMLInputElement>(null),swipeStart=useRef<number|null>(null);
  const [scheduleOpen,setScheduleOpen]=useState(false),[timePicker,setTimePicker]=useState<string|null>(null);
  const [yearOpen,setYearOpen]=useState(false);
+ const [confirmation,setConfirmation]=useState<{kind:'discard'|'delete'}|{kind:'duplicate';event:EventRecord}|null>(null);
+ const confirmCancel=useRef<HTMLButtonElement>(null),confirmPrevious=useRef<HTMLElement|null>(null);
  const yearArea=useRef<HTMLDivElement>(null);
  const dateHistory=useRef<Partial<Record<Calendar,Pick<EventRecord,'day'|'month'|'year'>>>>({});
  const [help,setHelp]=useState(false),[helpBelow,setHelpBelow]=useState(false),[fieldError,setFieldError]=useState('');
@@ -67,11 +70,14 @@ export default function EventEditor({initial,editing,events,onSave,onClose,onDel
  function toggleHelp(){const rect=helpArea.current?.getBoundingClientRect(),body=editorBody.current?.getBoundingClientRect();setHelpBelow(!!rect&&!!body&&rect.top-body.top<175&&body.bottom-rect.bottom>rect.top-body.top);setHelp(v=>!v)}
 
  const dirty=JSON.stringify(draft)!==JSON.stringify(initial);
- const dismiss=()=>{if(help){setHelp(false);return}if(timePicker){setTimePicker(null);return}if(yearOpen){setYearOpen(false);return}if((!dirty&&!photoBusy)||window.confirm('Discard unsaved changes?'))onClose()};
+ function openConfirmation(value:NonNullable<typeof confirmation>){confirmPrevious.current=document.activeElement as HTMLElement;setConfirmation(value)}
+ function cancelConfirmation(){setConfirmation(null);requestAnimationFrame(()=>confirmPrevious.current?.focus())}
+ useEffect(()=>{if(confirmation)confirmCancel.current?.focus()},[confirmation]);
+ const dismiss=()=>{if(confirmation){cancelConfirmation();return}if(help){setHelp(false);return}if(timePicker){setTimePicker(null);return}if(yearOpen){setYearOpen(false);return}if(!dirty&&!photoBusy)onClose();else openConfirmation({kind:'discard'})};
  const dismissRef=useRef(dismiss);dismissRef.current=dismiss;
  useEffect(()=>{const previous=document.activeElement as HTMLElement|null;const oldOverflow=document.body.style.overflow;document.body.style.overflow='hidden';dialog.current?.focus();
  const keydown=(e:KeyboardEvent)=>{if(e.key==='Escape'){e.preventDefault();dismissRef.current();return}if(e.key!=='Tab')return;
- const items=Array.from(dialog.current?.querySelectorAll<HTMLElement>('button:not(:disabled), input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]')??[]).filter(el=>el.getClientRects().length>0&&el.tabIndex>=0);const first=items[0],last=items[items.length-1];if(!first)return;if(e.shiftKey&&(document.activeElement===first||document.activeElement===dialog.current)){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}};
+ const items=Array.from(dialog.current?.querySelectorAll<HTMLElement>('button:not(:disabled), input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]')??[]).filter(el=>el.getClientRects().length>0&&el.tabIndex>=0&&!el.closest('[inert]'));const first=items[0],last=items[items.length-1];if(!first)return;if(e.shiftKey&&(document.activeElement===first||document.activeElement===dialog.current)){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}};
  const viewport=window.visualViewport;const adjust=()=>{if(!overlay.current)return;if(window.matchMedia('(max-width:699px)').matches&&viewport){overlay.current.style.height=viewport.height+'px';overlay.current.style.top=viewport.offsetTop+'px';overlay.current.style.bottom='auto'}else{overlay.current.style.height='';overlay.current.style.top='';overlay.current.style.bottom=''}};adjust();viewport?.addEventListener('resize',adjust);viewport?.addEventListener('scroll',adjust);window.addEventListener('resize',adjust);document.addEventListener('keydown',keydown);return()=>{document.body.style.overflow=oldOverflow;document.removeEventListener('keydown',keydown);viewport?.removeEventListener('resize',adjust);viewport?.removeEventListener('scroll',adjust);window.removeEventListener('resize',adjust);previous?.focus()}},[]);
  function patch(update:Partial<EventRecord>){setDraft(d=>({...d,...update}));setError('');setFieldError('')}
  function patchDate(update:Partial<Pick<EventRecord,'day'|'month'|'year'>>){dateHistory.current={};patch(update)}
@@ -97,17 +103,17 @@ export default function EventEditor({initial,editing,events,onSave,onClose,onDel
   if(!draft.repeat&&!draft.year){invalid('year','Enter the year for a one-time event.');return}
   if(!dateValid){invalid('day',maxDay?`Enter a day between 1 and ${maxDay}.`:'Enter a valid date in the selected calendar.');return}
   for(const label of selectedReminders){if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(reminderPreference(draft,label).time)){invalid('reminder-'+label,'Choose a valid reminder time.');return}}
-  const event={...draft,name};if(events.some(other=>similarEvent(event,other,now))&&!window.confirm('A similar event already exists. Save this event anyway?'))return;
+  const event={...draft,name};if(events.some(other=>similarEvent(event,other,now))){openConfirmation({kind:'duplicate',event});return}
   onSave(event);
  }
  async function pickPhoto(file:File|undefined){if(!file)return;setPhotoBusy(true);setPhotoError('');try{patch({photo:await avatarPhoto(file)})}catch(e){setPhotoError(e instanceof Error?e.message:'Could not load photo.')}finally{setPhotoBusy(false)}}
  return <div className="overlay event-editor-overlay" ref={overlay} onClick={dismiss}>
   <section className="event-editor card" ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="event-editor-title" onClick={e=>e.stopPropagation()}>
-   <header className="editor-header">
+   <header className="editor-header" inert={!!confirmation}>
     <div className="editor-handle" aria-hidden="true" onTouchStart={e=>{swipeStart.current=e.touches[0].clientY}} onTouchEnd={e=>{const start=swipeStart.current;swipeStart.current=null;if(start!==null&&e.changedTouches[0].clientY-start>70)dismiss()}}><span/></div>
     <div className="editor-title"><h2 id="event-editor-title">{editing?'Edit event':'Add event'}</h2><button type="button" className="icon-button" aria-label="Close event editor" onClick={dismiss}><X/></button></div>
    </header>
-   <form className="editor-form" onSubmit={submit} noValidate>
+   <form className="editor-form" onSubmit={submit} noValidate inert={!!confirmation}>
     <div className="editor-body" ref={editorBody}>
      <div className="editor-details">
      <fieldset className="editor-group"><legend>Event type</legend><div className="event-types">{types.map(({name,Icon})=><button type="button" key={name} className={draft.type===name?'selected':''} aria-pressed={draft.type===name} onClick={()=>chooseType(name)}><Icon size={21}/><span>{name}</span></button>)}</div></fieldset>
@@ -119,8 +125,8 @@ export default function EventEditor({initial,editing,events,onSave,onClose,onDel
      <div className="editor-section">
       <div className="editor-section-heading"><h3>{draft.type==='Birthday'?'Date of birth':draft.type==='Anniversary'?'Anniversary date':'Event date'}</h3><div className="segment editor-calendar" aria-label="Original calendar">{(['AD','BS'] as Calendar[]).map(c=><button type="button" key={c} aria-pressed={draft.calendar===c} className={draft.calendar===c?'chosen':''} onClick={()=>changeCalendar(c)}>{c}</button>)}</div></div>
       <div className="editor-date-fields">
-       <label>Day{dropdownDay?<select name="day" aria-invalid={fieldError==='day'||!!maxDay&&draft.day>maxDay} value={draft.day||''} onChange={e=>patchDate({day:Number(e.target.value)})} disabled={!maxDay} required>{(!draft.day||draft.day>maxDay||draft.day<1||!Number.isInteger(draft.day))&&<option value={draft.day||''}>{draft.day?draft.day+' (invalid)':'Select'}</option>}{Array.from({length:maxDay},(_,i)=>i+1).map(d=><option key={d} value={d}>{d}</option>)}</select>:<input name="day" aria-invalid={fieldError==='day'||!!maxDay&&draft.day>maxDay} type="number" inputMode="numeric" min="1" max={maxDay||bounds.max||32} value={draft.day||''} onChange={e=>patchDate({day:Number(e.target.value)})} required/>}</label>
-       <label>Month<select value={draft.month} onChange={e=>patchDate({month:Number(e.target.value)})}>{months[draft.calendar].map((m,i)=><option key={m} value={i}>{m}</option>)}</select></label>
+       <label>Day{dropdownDay?<AppSelect aria-label="Day" name="day" aria-invalid={fieldError==='day'||!!maxDay&&draft.day>maxDay} value={draft.day||''} onChange={value=>patchDate({day:Number(value)})} disabled={!maxDay} required>{(!draft.day||draft.day>maxDay||draft.day<1||!Number.isInteger(draft.day))&&<option value={draft.day||''}>{draft.day?draft.day+' (invalid)':'Select'}</option>}{Array.from({length:maxDay},(_,i)=>i+1).map(d=><option key={d} value={d}>{d}</option>)}</AppSelect>:<input name="day" aria-invalid={fieldError==='day'||!!maxDay&&draft.day>maxDay} type="number" inputMode="numeric" min="1" max={maxDay||bounds.max||32} value={draft.day||''} onChange={e=>patchDate({day:Number(e.target.value)})} required/>}</label>
+       <label>Month<AppSelect aria-label="Month" value={draft.month} onChange={value=>patchDate({month:Number(value)})}>{months[draft.calendar].map((m,i)=><option key={m} value={i}>{m}</option>)}</AppSelect></label>
        <div className="editor-year-field" ref={yearArea}><label htmlFor="editor-year">Year</label><div className="editor-year-control"><input id="editor-year" name="year" aria-invalid={fieldError==='year'||!!draft.year&&!yearValid} type="text" inputMode="numeric" pattern="[0-9]*" maxLength={4} placeholder={draft.repeat?'Optional':'Required'} required={!draft.repeat} value={draft.year} onChange={e=>patchDate({year:e.target.value.replace(/[^0-9]/g,'')})}/><button type="button" aria-label="Choose year" aria-expanded={yearOpen} onClick={()=>setYearOpen(v=>!v)}><ChevronDown size={15}/></button></div>
         {yearOpen&&<div className="editor-year-options" aria-label="Year options">{draft.repeat&&<button type="button" className={!draft.year?'chosen':''} onClick={()=>{patchDate({year:''});setYearOpen(false)}}>No year</button>}{yearOptions.map(y=><button key={y} type="button" className={String(y)===draft.year?'chosen':''} onClick={()=>{patchDate({year:String(y)});setYearOpen(false)}}>{y}</button>)}</div>}
        </div>
@@ -128,7 +134,7 @@ export default function EventEditor({initial,editing,events,onSave,onClose,onDel
       {(fieldError==='day'||fieldError==='year')?<p className="editor-field-error" role="alert">{error}</p>:draft.year&&!yearValid&&draft.year.length===4?<p className="editor-field-error">{draft.calendar==='BS'?'Supported BS years: '+BS_FIRST_YEAR+'–'+BS_LAST_YEAR+'.':'Enter a valid AD year.'}</p>:maxDay>0&&draft.day>maxDay?<p className="editor-field-error">This month has {maxDay} days. Choose a valid day.</p>:<p className="editor-year-hint">{yearHint}</p>}
       <div className="editor-conversion"><CalendarDays size={19}/><div className="conversion-content"><small>{draft.repeat?(draft.type==='Birthday'?'Next birthday in ':draft.type==='Anniversary'?'Next anniversary in ':'Next occurrence in ')+other(draft.calendar):'Corresponding date in '+other(draft.calendar)}</small><div className="conversion-date-row"><strong>{converted??(!draft.repeat&&!draft.year?'Enter a year to convert':!dateValid?'Enter a valid date':draft.repeat?'No upcoming occurrence':'Conversion unavailable')}</strong>{age&&<span className="conversion-milestone">{age}</span>}</div>{draft.repeat&&original&&(!convertedDate||key(original)!==key(convertedDate))&&<small>Original {draft.type==='Birthday'?'birth date':'date'} in {other(draft.calendar)}: {safeFormat(original,other(draft.calendar))}</small>}{draft.repeat&&convertedDate&&parts(convertedDate,draft.calendar).d!==draft.day&&<small>Uses the last day of the month for this occurrence.</small>}</div></div>
       <div className="editor-repeat"><div className="editor-repeat-help" ref={helpArea}><label htmlFor="editor-repeat">Repeat every year in {draft.calendar}</label><button className="editor-info-button" type="button" aria-label="About repeating this event" aria-expanded={help} aria-controls={help?'repeat-help':undefined} onClick={toggleHelp}><Info size={17}/></button>{help&&<div id="repeat-help" role="note" className={'editor-info-popover'+(helpBelow?' below':'')}>{repeatHelp}</div>}</div><input id="editor-repeat" type="checkbox" className="editor-switch" checked={draft.repeat} onChange={e=>patch({repeat:e.target.checked})}/></div>
-      {canMiss&&<label className="editor-missing">When this date is unavailable<select value={draft.missingDate??'skip'} onChange={e=>patch({missingDate:e.target.value as EventRecord['missingDate']})}><option value="last-day">Use the last day of the month</option><option value="skip">Skip that year</option></select></label>}
+      {canMiss&&<label className="editor-missing">When this date is unavailable<AppSelect aria-label="When this date is unavailable" value={draft.missingDate??'skip'} onChange={value=>patch({missingDate:value as EventRecord['missingDate']})}><option value="last-day">Use the last day of the month</option><option value="skip">Skip that year</option></AppSelect></label>}
      </div>
      </div>
      <div className="editor-section editor-reminders">
@@ -154,13 +160,13 @@ export default function EventEditor({initial,editing,events,onSave,onClose,onDel
          <strong>{reminderLabel(draft,label)}</strong>
          <div className="per-reminder-fields">
           <div className="reminder-time-control"><span>Time</span><button type="button" className="reminder-time-trigger" name={'reminder-'+label} aria-label={'Choose time for '+reminderLabel(draft,label)} aria-expanded={open} onClick={()=>setTimePicker(open?null:label)}><span>{timeLabel(pref.time)}</span><Clock size={14}/><ChevronDown size={13}/></button></div>
-          <label>Time zone<select value={pref.zone} onChange={e=>changePreference(label,'zone',e.target.value)}>{!zones.some(([z])=>z===pref.zone)&&<option value={pref.zone}>{zoneText(pref.zone,shortZone(pref.zone))}</option>}{zones.map(([z,n])=><option key={z} value={z}>{zoneText(z,n)}</option>)}</select></label>
+          <label>Time zone<AppSelect aria-label="Time zone" value={pref.zone} onChange={value=>changePreference(label,'zone',value)}>{!zones.some(([z])=>z===pref.zone)&&<option value={pref.zone}>{zoneText(pref.zone,shortZone(pref.zone))}</option>}{zones.map(([z,n])=><option key={z} value={z}>{zoneText(z,n)}</option>)}</AppSelect></label>
          </div>
          {open&&<div className="reminder-clock-picker" role="group" aria-label="Select notification time">
           <div className="reminder-clock-fields">
-           <label>Hour<select value={hour%12||12} onChange={e=>changeClockPart(label,pref.time,'hour',e.target.value)}>{Array.from({length:12},(_,i)=>i+1).map(h=><option key={h} value={h}>{h}</option>)}</select></label>
-           <label>Minute<select value={minute} onChange={e=>changeClockPart(label,pref.time,'minute',e.target.value)}>{Array.from({length:60},(_,i)=>i).map(m=><option key={m} value={m}>{String(m).padStart(2,'0')}</option>)}</select></label>
-           <label>AM / PM<select value={hour>=12?'PM':'AM'} onChange={e=>changeClockPart(label,pref.time,'period',e.target.value)}><option>AM</option><option>PM</option></select></label>
+           <label>Hour<AppSelect aria-label="Hour" value={hour%12||12} onChange={value=>changeClockPart(label,pref.time,'hour',value)}>{Array.from({length:12},(_,i)=>i+1).map(h=><option key={h} value={h}>{h}</option>)}</AppSelect></label>
+           <label>Minute<AppSelect aria-label="Minute" value={minute} onChange={value=>changeClockPart(label,pref.time,'minute',value)}>{Array.from({length:60},(_,i)=>i).map(m=><option key={m} value={m}>{String(m).padStart(2,'0')}</option>)}</AppSelect></label>
+           <label>AM / PM<AppSelect aria-label="AM or PM" value={hour>=12?'PM':'AM'} onChange={value=>changeClockPart(label,pref.time,'period',value)}><option>AM</option><option>PM</option></AppSelect></label>
            <button type="button" className="clock-done" onClick={()=>setTimePicker(null)}>Done</button>
           </div>
          </div>}
@@ -173,11 +179,19 @@ export default function EventEditor({initial,editing,events,onSave,onClose,onDel
 
      </div>
      <div className="editor-notes"><div className="editor-section"><button type="button" className="editor-expand" aria-expanded={notesOpen} onClick={()=>setNotesOpen(!notesOpen)}><NotebookPen size={19}/><span><strong>Notes (optional)</strong>{!notesOpen&&draft.notes&&<small>{draft.notes}</small>}</span><ChevronDown size={17} className={notesOpen?'open':''}/></button>{notesOpen&&<textarea rows={3} placeholder="Add a personal note…" value={draft.notes} onChange={e=>patch({notes:e.target.value})}/>}</div>
-     {editing&&<button type="button" className="delete" onClick={()=>{if(window.confirm('Delete this event?'))onDelete()}}><Trash2 size={16}/> Delete event</button>}
+     {editing&&<button type="button" className="delete" onClick={()=>openConfirmation({kind:'delete'})}><Trash2 size={16}/> Delete event</button>}
      </div>
     </div>
     <footer className="editor-footer">{error&&<p role="alert" className="error">{error}</p>}<button type="submit" className="primary-button" disabled={photoBusy}>{editing?'Save changes':'Save event'}</button></footer>
    </form>
+   {confirmation&&<div className="confirmation-backdrop" onClick={e=>{e.stopPropagation();cancelConfirmation()}}>
+    <section className="confirmation-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-description" onClick={e=>e.stopPropagation()}>
+     <span className={'confirmation-icon'+(confirmation.kind==='duplicate'?' duplicate':'')} >{confirmation.kind==='delete'?<Trash2 size={23}/>:<Info size={23}/>}</span>
+     <h3 id="confirm-title">{confirmation.kind==='discard'?'Discard unsaved changes?':confirmation.kind==='delete'?'Delete this event?':'Similar event found'}</h3>
+     <p id="confirm-description">{confirmation.kind==='discard'?'Your changes will not be saved if you leave.':confirmation.kind==='delete'?'This event and its reminders will be removed. This cannot be undone.':'A similar event already exists. Do you still want to save this one?'}</p>
+     <div className="confirmation-actions"><button type="button" className="confirm-cancel" ref={confirmCancel} onClick={cancelConfirmation}>{confirmation.kind==='discard'?'Keep editing':'Cancel'}</button><button type="button" className={'confirm-action'+(confirmation.kind==='duplicate'?' positive':'')} onClick={()=>{const action=confirmation;setConfirmation(null);if(action.kind==='discard')onClose();else if(action.kind==='delete')onDelete();else if(action.kind==='duplicate')onSave(action.event)}}>{confirmation.kind==='discard'?'Discard':confirmation.kind==='delete'?'Delete':'Save anyway'}</button></div>
+    </section>
+   </div>}
   </section>
  </div>
 }
