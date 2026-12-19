@@ -296,3 +296,146 @@
 .settings .settings-default-event-day{display:flex;align-items:center;gap:8px;margin:8px 0 12px;font-size:13px}
 .settings-default-event-day input{flex:none}
 .settings-additional-label{display:block;font-size:13px;margin-bottom:6px}
+
+/* Refined event details and year-aware date controls. */
+.event-editor .editor-calendar{border-radius:99px;padding:1px;gap:1px}
+.event-editor .editor-calendar button{min-height:26px;min-width:30px;padding:3px 7px;border-radius:99px;font-size:10px;font-weight:600}
+.event-editor .editor-identity input:not([type=file]),.event-editor .editor-date-fields input,.event-editor .editor-date-fields select{font-weight:500;font-size:14px}
+.event-editor .editor-date-fields select{padding-left:8px}
+.editor-year-field{position:relative;display:grid;gap:6px;min-width:0}
+.editor-year-control{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-width:0}
+.event-editor .editor-year-control input{flex:1;border:0;background:transparent;padding:8px 2px 8px 8px;min-width:0;outline-offset:-2px}
+.editor-year-control button{display:grid;place-items:center;color:var(--muted);width:25px;flex:none;padding:0}
+.editor-year-options{position:absolute;top:100%;right:0;left:0;z-index:6;max-height:184px;overflow:auto;overscroll-behavior:contain;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px #10261d22;padding:3px}
+.editor-year-options button{display:block;width:100%;padding:9px 4px;font-size:13px;text-align:center;border-radius:5px}
+.editor-year-options button:hover,.editor-year-options button.chosen{background:var(--soft);color:var(--accent);font-weight:600}
+.editor-conversion .conversion-content{flex:1;min-width:0}
+.editor-conversion .conversion-date-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.conversion-milestone{background:var(--surface);border-radius:99px;padding:3px 7px;color:var(--accent);font-size:10px;font-weight:650;white-space:nowrap}
+@media(max-width:480px){.event-editor .editor-identity input:not([type=file]),.event-editor .editor-date-fields input,.event-editor .editor-date-fields select{font-size:16px}.editor-year-control button{width:23px}.event-editor .editor-year-control input{padding-left:5px}}
+
+/* App-owned select menu, shared by editor, calendar jump and settings. */
+.app-select{display:block;min-width:0;width:100%}
+.app-select-trigger{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-width:0;min-height:42px;padding:8px 10px;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--text);font-size:14px;font-weight:500;text-align:left}
+.app-select-trigger>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app-select-trigger>svg{color:var(--muted)}
+.app-select-trigger[aria-expanded=true]{border-color:var(--accent)}
+.app-select-trigger:disabled{opacity:.5;cursor:not-allowed}
+.app-select-options{position:fixed;z-index:1000;overflow:auto;overscroll-behavior:contain;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;box-shadow:0 8px 28px #10261d33;touch-action:pan-y}
+.app-select-option{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;padding:9px 10px;border-radius:7px;font-size:13px;line-height:1.35;color:var(--text);cursor:pointer}
+.app-select-option>span{min-width:0;overflow-wrap:anywhere}
+.app-select-option.active,.app-select-option:hover{background:var(--bg)}
+.app-select-option.chosen{background:var(--soft);color:var(--accent);font-weight:600}
+.app-select-option[aria-disabled=true]{opacity:.5;cursor:default}
+.event-editor .per-reminder-fields .app-select-trigger,.event-editor .reminder-clock-fields .app-select-trigger{min-height:36px;font-size:12px;padding:6px 8px}
+.editor-date-fields .app-select-trigger{padding:8px 6px;font-size:14px}
+.editor-date-fields .app-select-trigger>svg{width:12px}
+.confirmation-backdrop{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#10261d80;padding:16px}
+.confirmation-dialog{width:min(100%,370px);background:var(--surface);color:var(--text);border-radius:17px;border:1px solid var(--line);padding:21px;box-shadow:0 10px 42px #10261d45;display:grid;gap:11px}
+.confirmation-icon{width:43px;height:43px;border-radius:50%;display:grid;place-items:center;background:var(--bg);color:#b64040}
+.confirmation-icon.duplicate{color:var(--accent);background:var(--soft)}
+.confirmation-dialog h3{font-size:19px;letter-spacing:-.3px}
+.confirmation-dialog p{font-size:13px;line-height:1.5;color:var(--muted)}
+.confirmation-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:5px}
+.confirmation-actions button{min-height:43px;border-radius:9px;font-size:13px;font-weight:650;padding:9px 6px}
+.confirm-cancel{background:var(--bg);border:1px solid var(--line)}
+.confirm-action{color:#fff;background:#b64040}
+.confirm-action.positive{background:var(--green)}
+
+/* Keep the typed and dropdown date values visually consistent. */
+.event-editor .editor-date-fields input:not([type=checkbox]):not([type=file]),.event-editor .editor-date-fields .app-select-trigger{font-size:14px;font-weight:500}
+.editor-year-options button{min-height:36px}
+
+/* Compact segmented pills with a shared, animated selection indicator. */
+.segment.sliding-segment{position:relative;isolation:isolate;display:flex;gap:0;padding:2px;border-radius:999px;align-items:stretch}
+.segment.sliding-segment::before{content:"";position:absolute;z-index:-1;top:2px;bottom:2px;left:2px;width:calc((100% - 4px)/2);border-radius:999px;background:var(--green);transform:translateX(0);transition:transform 240ms cubic-bezier(.22,.8,.24,1)}
+.segment.sliding-segment[data-active="1"]::before{transform:translateX(100%)}
+.segment.sliding-segment button{flex:1 1 0;min-width:39px;padding:5px 9px;min-height:28px;border-radius:999px;background:transparent;font-size:12px;line-height:1.2;transition:color 160ms ease}
+.segment.sliding-segment .chosen{background:transparent;color:white}
+.segment.sliding-segment.view-toggle button{min-width:58px}
+.event-editor .editor-calendar.sliding-segment{padding:1px}
+.event-editor .editor-calendar.sliding-segment::before{inset:1px auto 1px 1px;width:calc((100% - 2px)/2)}
+.event-editor .editor-calendar.sliding-segment button{min-width:27px;min-height:23px;padding:2px 5px;font-size:10px}
+.primary-button{border-radius:14px}
+.event-types button,.reminder-chips button{border-radius:13px}
+.filters button{border-radius:999px}
+.app-select-trigger,.editor-year-control,.event-editor input:not([type=checkbox]):not([type=file]),.event-editor textarea{border-radius:11px}
+.editor-year-control input{border-radius:inherit}
+.icon-button{border-radius:50%}
+.on-day-local{display:flex;align-items:flex-start;gap:5px;margin-top:4px;font-size:11px;line-height:1.4;color:var(--accent);font-weight:500}
+.on-day-local svg{margin-top:1px}
+.calendar-change-hint{margin:0}
+@media(min-width:760px){.editor-reminders{align-self:stretch}}
+@media(max-width:999px){.floating-add{border-radius:50%}.segment.sliding-segment button{min-height:32px}.event-editor .editor-calendar.sliding-segment button{min-height:29px;min-width:32px}}
+.event-types button,.reminder-chips button,.filters button,.bottom-nav button,.desktop-nav button,.editor-switch,.primary-button,.floating-add,.icon-button,.day,.app-select-trigger{transition:background-color 160ms ease,border-color 160ms ease,color 160ms ease,box-shadow 160ms ease,transform 150ms ease}
+.primary-button:active,.floating-add:active,.event-types button:active,.reminder-chips button:active{transform:scale(.97)}
+.advanced-chevron svg,.editor-year-control button svg,.month-trigger svg{transition:transform 200ms ease}
+.editor-year-control button[aria-expanded=true] svg,.month-trigger[aria-expanded=true] svg{transform:rotate(180deg)}
+.event-editor{animation:editor-appear 210ms cubic-bezier(.2,.75,.3,1)}
+.reveal-panel{animation:panel-appear 180ms ease-out}
+@keyframes editor-appear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes panel-appear{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.segment.sliding-segment::before,.segment.sliding-segment button,.event-types button,.reminder-chips button,.filters button,.bottom-nav button,.desktop-nav button,.editor-switch,.editor-switch:after,.primary-button,.floating-add,.icon-button,.day,.app-select-trigger,.advanced-chevron svg,.editor-year-control button svg,.month-trigger svg,.editor-expand svg{transition:none}.event-editor,.reveal-panel{animation:none}.primary-button:active,.floating-add:active,.event-types button:active,.reminder-chips button:active{transform:none}}
+
+/* Annual overview: independent cards, stable rows and lightweight event previews. */
+.annual-layout{width:100%}
+.annual-calendar{position:relative}
+.annual-head{position:relative;justify-content:center;min-height:45px;margin:0 0 12px}
+.annual-head .month-trigger h2{font-size:22px}
+.annual-toolbar-add{position:absolute;right:0;width:auto;border-radius:999px;min-height:34px;padding:7px 13px;font-size:12px}
+.annual-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;animation:annual-fade 180ms ease-out}
+.annual-month{padding:10px 12px 9px;border-radius:15px;min-width:0}
+.annual-month-title{display:grid;justify-items:center;gap:3px;width:100%;padding:4px 3px 8px;border-radius:10px}
+.annual-month-title:hover{background:var(--soft)}
+.annual-month-title strong{font-size:14px;line-height:1.1}
+.annual-month-title small{font-size:9px;color:var(--muted);min-height:12px}
+.annual-current-month .annual-month-title strong{color:var(--accent)}
+.annual-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;align-items:stretch}
+.annual-weekday{font-size:10px;color:var(--muted);text-align:center;padding:3px 0 4px;font-weight:600}
+.annual-weekday:nth-child(7){color:#bc5353}
+.annual-day{min-width:0;position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0;min-height:26px;border-radius:7px;padding:1px 0;transition:background-color 150ms ease,color 150ms ease}
+.annual-day strong{font-size:12px;line-height:14px;font-weight:600}
+.annual-day.weekend strong{color:#bc5353}
+.annual-day:hover,.annual-day.selected{background:var(--soft)}
+.annual-day.today{color:white;background:var(--green)}
+.annual-day.today strong,.annual-day.today .annual-markers svg,.annual-day.today .annual-markers small{color:white}
+.annual-markers{display:flex;align-items:center;justify-content:center;gap:1px;min-height:9px;color:#b7813c}
+.annual-markers svg{width:9px;height:9px}
+.annual-markers .anniversary{color:#b76d73}
+.annual-markers .other{color:var(--muted)}
+.annual-markers small{font-size:8px;line-height:9px}
+.annual-popover{position:fixed;z-index:14;width:min(290px,calc(100vw - 20px));overflow:auto;padding:10px;border-radius:15px;box-shadow:0 10px 28px #10261d33;animation:annual-fade 130ms ease-out}
+.annual-popover-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:3px 2px 8px;border-bottom:1px solid var(--line)}
+.annual-popover-heading>div,.annual-event-row>span:nth-child(2){display:grid;gap:4px;min-width:0;flex:1}
+.annual-popover-heading strong,.annual-event-row strong{font-size:13px;overflow-wrap:anywhere}
+.annual-popover-heading small,.annual-event-row small{color:var(--muted);font-size:11px;line-height:1.25}
+.annual-popover-heading .icon-button{width:30px;height:30px}
+.annual-event-row{width:100%;display:flex;align-items:center;text-align:left;gap:8px;padding:9px 3px;border-radius:9px}
+.annual-event-row:hover{background:var(--soft)}
+.annual-event-row .avatar{width:34px;height:34px}
+.annual-event-row>svg{color:var(--muted)}
+.annual-popover-add{border-top:1px solid var(--line);width:100%;display:flex;justify-content:center;align-items:center;gap:5px;padding:10px 0 3px;color:var(--accent);font-weight:650;font-size:12px}
+.annual-layout .legend{margin-top:12px}
+@media(min-width:1000px){.annual-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1200px){.annual-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1000px) and (max-height:850px){.annual-month{padding:7px 10px 5px}.annual-day{min-height:23px}.annual-month-title{padding-bottom:4px}.annual-grid{gap:8px}}
+@media(max-width:999px){.annual-toolbar-add{display:none}}
+/* Month/year navigation: select directly, no confirmation step. */
+.simplified-jump{animation:annual-fade 160ms ease-out;padding:14px;display:grid;gap:10px}
+.simplified-jump .modal-head{margin:0}
+.simplified-jump .jump-months button{border-radius:12px;transition:background-color 150ms ease,color 150ms ease}
+.jump-year-combo{position:relative;display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--bg);min-width:0}
+.jump-year-combo input{border:0;background:transparent;min-width:0;flex:1;text-align:center;font-size:15px}
+.jump-year-combo .app-select{width:32px;flex:none}
+.jump-year-combo .app-select-trigger{border:0;background:transparent;padding:6px;justify-content:center;min-height:38px}
+.jump-year-combo .app-select-trigger>span{display:none}
+.jump-current{border-top:1px solid var(--line);display:flex;justify-content:center;align-items:center;gap:7px;padding:10px 0 3px;font-size:12px;color:var(--accent);font-weight:600}
+.year-only-jump .jump-year{grid-template-columns:1fr}
+.year-quick-list{max-height:228px;overflow:auto;display:grid;gap:3px;overscroll-behavior:contain}
+.year-quick-list button{border-radius:10px;min-height:36px;display:flex;align-items:center;justify-content:space-between;padding:8px 12px;font-size:13px}
+.year-quick-list button small{font-size:10px;color:var(--muted)}
+.year-quick-list button.active,.year-quick-list button:hover{background:var(--soft);color:var(--accent);font-weight:650}
+@keyframes annual-fade{from{opacity:0}to{opacity:1}}
+@media(min-width:700px){.simplified-jump{width:min(340px,calc(100% - 20px));top:72px}.year-only-jump{top:52px;width:min(260px,calc(100% - 20px))}}
+@media(max-width:699px){.simplified-jump{padding:16px 14px calc(16px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0}}
+@media(prefers-reduced-motion:reduce){.annual-grid,.annual-popover,.simplified-jump{animation:none}.annual-day,.simplified-jump .jump-months button{transition:none}}
