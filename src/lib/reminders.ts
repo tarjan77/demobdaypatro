@@ -32,8 +32,7 @@ export function nextCelebration(e:EventRecord,now=new Date()){try{return nextOcc
 export function bounds(e:EventRecord,date:Date){const z=celebrationZone(e);return {start:zonedInstant(date,'00:00',z),end:zonedInstant(addDays(date,1),'00:00',z)}}
 export function advanceDate(e:EventRecord,date:Date,label:string){if(label==='1 month before'){const p=parts(date,e.calendar),prev=parts(monthStart(date,e.calendar,-1),e.calendar);return validDate(prev.y,prev.m,Math.min(p.d,daysInMonth(prev.y,prev.m,e.calendar)),e.calendar)}const n:Record<string,number>={'2 weeks before':14,'1 week before':7,'3 days before':3,'1 day before':1,'On the day':0};return label in n?addDays(date,-n[label]):null}
 export type ReminderJob={id:string;eventId:string;occurrence:string;label:string;instant:Date;zone:string;followUp:boolean};
-export const isWished=(e:EventRecord,date:Date|string)=>!!e.wished?.includes(typeof date==='string'?date:key(date));
-export function reminderJobs(e:EventRecord,date:Date):ReminderJob[]{if(isWished(e,date))return [];const jobs:ReminderJob[]=[];const occurrence=key(date),zone=reminderZone(e);
+export function reminderJobs(e:EventRecord,date:Date):ReminderJob[]{const jobs:ReminderJob[]=[];const occurrence=key(date),zone=reminderZone(e);
  const add=(label:string,instant:Date,z:string,followUp=false)=>jobs.push({id:`${e.id}|${occurrence}|${label}|${+instant}`,eventId:e.id,occurrence,label,instant,zone:z,followUp});
  for(const label of new Set(e.reminders)){try{const day=advanceDate(e,date,label);if(!day)continue;const midnight=label==='On the day'&&e.onDayMode==='midnight';const z=midnight?celebrationZone(e):zone;add(label,zonedInstant(day,midnight?'00:00':label==='On the day'?(e.onDayTime??e.time):e.time,z),z)}catch{}}
  if(e.followUp&&e.reminders.length){try{const {start}=bounds(e,date);const onDay=jobs.find(j=>j.label==='On the day');const after=Math.max(+start,onDay?+onDay.instant:+start);const local=dayInZone(new Date(after),'local');let follow=zonedInstant(local,e.followUpTime||'09:00','local');if(+follow<=after)follow=zonedInstant(addDays(local,1),e.followUpTime||'09:00','local');add('Local follow-up',follow,'local',true)}catch{}}
@@ -47,3 +46,4 @@ export function eventStatus(e:EventRecord,date:Date,now=new Date()){try{const {s
 export function reminderClock(instant:Date,zone='local'){return new Intl.DateTimeFormat('en-US',{timeZone:resolveZone(zone),hour:'numeric',minute:'2-digit'}).format(instant)}
 export function reminderDate(instant:Date,zone='local'){return new Intl.DateTimeFormat('en-US',{timeZone:resolveZone(zone),month:'short',day:'numeric',year:'numeric'}).format(instant)}
 export function dateRelation(instant:Date,from:string,to:string){const diff=daysBetween(dayInZone(instant,from),dayInZone(instant,to));return diff===-1?'Previous day':diff===1?'Next day':diff===0?'Same day':diff<0?`${-diff} days earlier`:`${diff} days later`}
+

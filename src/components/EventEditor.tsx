@@ -27,7 +27,7 @@ async function avatarPhoto(file:File):Promise<string>{
 type Props={initial:EventRecord;editing:boolean;events:EventRecord[];onSave:(e:EventRecord)=>void;onClose:()=>void;onDelete:()=>void};
 export default function EventEditor({initial,editing,events,onSave,onClose,onDelete}:Props){
  const [draft,setDraft]=useState<EventRecord>(()=>({...initial,reminders:[...initial.reminders]}));
- const [advanced,setAdvanced]=useState(false),[notesOpen,setNotesOpen]=useState(!!initial.notes),[error,setError]=useState(''),[photoBusy,setPhotoBusy]=useState(false),[photoError,setPhotoError]=useState('');
+ const [advanced,setAdvanced]=useState(()=>typeof window!=='undefined'&&window.matchMedia('(min-width: 760px)').matches),[notesOpen,setNotesOpen]=useState(!!initial.notes),[error,setError]=useState(''),[photoBusy,setPhotoBusy]=useState(false),[photoError,setPhotoError]=useState('');
  const overlay=useRef<HTMLDivElement>(null),dialog=useRef<HTMLElement>(null),photoInput=useRef<HTMLInputElement>(null),swipeStart=useRef<number|null>(null);
  const [locationOpen,setLocationOpen]=useState(false),[scheduleOpen,setScheduleOpen]=useState(false);
  const [help,setHelp]=useState(false),[helpBelow,setHelpBelow]=useState(false),[fieldError,setFieldError]=useState('');
@@ -50,6 +50,8 @@ export default function EventEditor({initial,editing,events,onSave,onClose,onDel
  const chosenZoneLabel=selectedZone==='celebration'?eventZoneLabel:selectedZone==='local'?'My local time':zoneLabel(selectedZone);
  const reminderSummary=primaryJob?`${reminderClock(primaryJob.instant,primaryJob.zone)} ${zoneLabel(primaryJob.zone).replace('Device local time','local time')}${showEquivalent&&equivalentZone?` · ${reminderClock(primaryJob.instant,equivalentZone)} ${equivalentZone==='local'?'local':zoneLabel(equivalentZone)} (${dateRelation(primaryJob.instant,primaryJob.zone,equivalentZone).toLowerCase()})`:''}`:`${timeLabel(displayTime)} · ${chosenZoneLabel}`;
 
+ const onDayJob=schedule.find(j=>j.label==='On the day'),advanceJobs=schedule.filter(j=>j.label!=='On the day'&&!j.followUp),advanceJob=advanceJobs.find(j=>+j.instant>=Date.now())??advanceJobs[advanceJobs.length-1];
+ function inlineTime(job:typeof primaryJob,advance=false){if(!job)return null;const target=resolveZone(job.zone)===resolveZone('local')?celebration:'local';if(resolveZone(job.zone)===resolveZone(target))return null;return <small className="inline-reminder-time">{advance&&advanceJobs.length>1?job.label+' · ':''}{reminderDate(job.instant,target)} · {reminderClock(job.instant,target)} {target==='local'?'local':zoneLabel(target)} ({dateRelation(job.instant,job.zone,target).toLowerCase()})</small>}
  const canMiss=draft.repeat&&(draft.calendar==='AD'?draft.month===1&&draft.day===29:draft.day>=30);
  const yearHint=!draft.repeat?'A year is required for a one-time event.':draft.type==='Birthday'?'Add the birth year to see their age on upcoming birthdays.':draft.type==='Anniversary'?'Add the original year to see how many years you’re celebrating.':'The year is optional for events that repeat annually.';
  const eventLabel=draft.type==='Birthday'?'birthday':draft.type==='Anniversary'?'anniversary':'event';
@@ -65,22 +67,23 @@ export default function EventEditor({initial,editing,events,onSave,onClose,onDel
  const items=Array.from(dialog.current?.querySelectorAll<HTMLElement>('button:not(:disabled), input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]')??[]).filter(el=>el.getClientRects().length>0&&el.tabIndex>=0);const first=items[0],last=items[items.length-1];if(!first)return;if(e.shiftKey&&(document.activeElement===first||document.activeElement===dialog.current)){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}};
  const viewport=window.visualViewport;const adjust=()=>{if(!overlay.current)return;if(window.matchMedia('(max-width:699px)').matches&&viewport){overlay.current.style.height=viewport.height+'px';overlay.current.style.top=viewport.offsetTop+'px';overlay.current.style.bottom='auto'}else{overlay.current.style.height='';overlay.current.style.top='';overlay.current.style.bottom=''}};adjust();viewport?.addEventListener('resize',adjust);viewport?.addEventListener('scroll',adjust);window.addEventListener('resize',adjust);document.addEventListener('keydown',keydown);return()=>{document.body.style.overflow=oldOverflow;document.removeEventListener('keydown',keydown);viewport?.removeEventListener('resize',adjust);viewport?.removeEventListener('scroll',adjust);window.removeEventListener('resize',adjust);previous?.focus()}},[]);
  function patch(update:Partial<EventRecord>){setDraft(d=>({...d,...update}));setError('');setFieldError('')}
- function changeReminderTime(time:string){if(!time)return;if(hasOnDay&&time==='00:00'){patch({onDayMode:'time',onDayTime:'00:00',zone:selectedZone,time:hasAdvance&&draft.time!=='00:00'?draft.time:'09:00'});return}patch({time,onDayMode:'time',onDayTime:undefined,zone:selectedZone})}
- function chooseReminderZone(zone:string){if(zone===selectedZone)return;patch({zone,onDayMode:'time',onDayTime:hasOnDay&&displayTime==='00:00'?'00:00':draft.onDayTime})}
+ function changeOnDayTime(time:string){if(!time)return;patch({onDayTime:time,onDayMode:'time',zone:selectedZone})}
+ function changeAdvanceTime(time:string){if(!time)return;patch({time,onDayTime:draft.onDayTime??(draft.onDayMode==='midnight'?'00:00':draft.time)})}
+ function chooseReminderZone(zone:string){if(zone===selectedZone)return;patch({zone,onDayMode:'time',onDayTime:draft.onDayMode==='midnight'?'00:00':draft.onDayTime})}
  function chooseType(type:EventType){if(type!==draft.type){setHelp(false);patch({type,repeat:type!=='Other'})}}
  function changeCalendar(calendar:Calendar){
   if(calendar===draft.calendar)return;
   try{const date=dateValid?referenceDate(draft,now):null;if(date){const p=parts(date,calendar);patch({calendar,day:p.d,month:p.m,year:draft.year?String(p.y):''});return}}catch{}
   patch({calendar});setError('Review the date fields after switching calendars.');
  }
- function invalid(field:string,message:string){setFieldError(field);setError(message);const control=dialog.current?.querySelector<HTMLElement>(`[name="${field}"]`);if(field==='time'||field==='followUpTime')setAdvanced(true);requestAnimationFrame(()=>{const el=control??dialog.current?.querySelector<HTMLElement>(`[name="${field}"]`);el?.focus({preventScroll:true});el?.scrollIntoView({block:'nearest',behavior:'smooth'})})}
+ function invalid(field:string,message:string){setFieldError(field);setError(message);const control=dialog.current?.querySelector<HTMLElement>(`[name="${field}"]`);if(field==='time'||field==='onDayTime'||field==='followUpTime')setAdvanced(true);requestAnimationFrame(()=>{const el=control??dialog.current?.querySelector<HTMLElement>(`[name="${field}"]`);el?.focus({preventScroll:true});el?.scrollIntoView({block:'nearest',behavior:'smooth'})})}
  function submit(e:React.FormEvent){e.preventDefault();
   const name=draft.name.trim();if(!name){invalid('name','Enter a name for this event.');return}
   if(draft.year&&(!Number.isInteger(Number(draft.year))||Number(draft.year)<1||Number(draft.year)>9999||!maxDay)){invalid('year','Enter a valid year in the selected calendar.');return}
   if(!draft.repeat&&!draft.year){invalid('year','Enter the year for a one-time event.');return}
   if(!dateValid){invalid('day',maxDay?`Enter a day between 1 and ${maxDay}.`:'Enter a valid date in the selected calendar.');return}
-  if(draft.reminders.length&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(draft.time)){invalid('time','Choose a valid reminder time.');return}
-  if(hasOnDay&&draft.onDayTime&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(draft.onDayTime)){invalid('time','Choose a valid reminder time.');return}
+  if(hasAdvance&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(draft.time)){invalid('time','Choose a valid reminder time.');return}
+  if(hasOnDay&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(displayTime)){invalid('onDayTime','Choose a valid reminder time.');return}
   if(draft.reminders.length&&draft.followUp&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(draft.followUpTime||'')){invalid('followUpTime','Choose a valid follow-up time.');return}
   const event={...draft,name};if(events.some(other=>similarEvent(event,other,now))&&!window.confirm('A similar event already exists. Save this event anyway?'))return;
   onSave(event);
@@ -94,6 +97,7 @@ export default function EventEditor({initial,editing,events,onSave,onClose,onDel
    </header>
    <form className="editor-form" onSubmit={submit} noValidate>
     <div className="editor-body" ref={editorBody}>
+     <div className="editor-details">
      <fieldset className="editor-group"><legend>Event type</legend><div className="event-types">{types.map(({name,Icon})=><button type="button" key={name} className={draft.type===name?'selected':''} aria-pressed={draft.type===name} onClick={()=>chooseType(name)}><Icon size={21}/><span>{name}</span></button>)}</div></fieldset>
      <div className="editor-identity">
       <div className="editor-photo"><button type="button" className="editor-photo-button" aria-label={draft.photo?'Change photo':'Add optional photo'} disabled={photoBusy} onClick={()=>photoInput.current?.click()}>{draft.photo?<img src={draft.photo} alt=""/>:<Camera size={23}/>}</button>{(photoBusy||!draft.photo)&&<span>{photoBusy?'Loading…':'Photo'}</span>}<input type="file" hidden ref={photoInput} accept="image/*" onChange={e=>{const file=e.target.files?.[0];e.target.value='';void pickPhoto(file)}}/>{draft.photo&&<button type="button" className="editor-photo-remove" onClick={()=>patch({photo:undefined})}>Remove</button>}</div>
@@ -108,7 +112,8 @@ export default function EventEditor({initial,editing,events,onSave,onClose,onDel
       <div className="editor-repeat"><div className="editor-repeat-help" ref={helpArea}><label htmlFor="editor-repeat">Repeat every year in {draft.calendar}</label><button className="editor-info-button" type="button" aria-label="About repeating this event" aria-expanded={help} aria-controls={help?'repeat-help':undefined} onClick={toggleHelp}><Info size={17}/></button>{help&&<div id="repeat-help" role="note" className={'editor-info-popover'+(helpBelow?' below':'')}>{repeatHelp}</div>}</div><input id="editor-repeat" type="checkbox" className="editor-switch" checked={draft.repeat} onChange={e=>patch({repeat:e.target.checked})}/></div>
       {canMiss&&<label className="editor-missing">If this date does not exist in a year<select value={draft.missingDate??'skip'} onChange={e=>patch({missingDate:e.target.value as EventRecord['missingDate']})}><option value="last-day">Use the last day of the month</option><option value="skip">Skip that year</option></select></label>}
      </div>
-     <div className="editor-section">
+     </div>
+     <div className="editor-section editor-reminders">
       <div className="editor-section-heading"><h3><Bell size={18}/> Remind me</h3><small>{draft.reminders.length?draft.reminders.length+' selected':'None selected'}</small></div>
       <div className="reminder-chips">{REMINDER_OPTIONS.map(value=>{const active=draft.reminders.includes(value);return <button type="button" key={value} className={active?'selected':''} aria-pressed={active} aria-label={value} onClick={()=>patch({reminders:active?draft.reminders.filter(r=>r!==value):[...draft.reminders,value]})}>{active&&<Check size={13}/>}<span>{value}</span></button>})}</div>
       <button type="button" className="editor-expand" aria-expanded={advanced} onClick={()=>setAdvanced(!advanced)}><Clock size={19}/><span><strong>{draft.reminders.length?'Reminder settings':'Celebration time zone'}</strong><small className="reminder-summary">{draft.reminders.length?reminderSummary:eventZoneLabel}</small></span><ChevronDown size={17} className={advanced?'open':''}/></button>
@@ -122,24 +127,26 @@ export default function EventEditor({initial,editing,events,onSave,onClose,onDel
           <button type="button" className={selectedZone==='local'?'selected':''} aria-pressed={selectedZone==='local'} onClick={()=>chooseReminderZone('local')}>My local time</button>
           {selectedZone!=='celebration'&&selectedZone!=='local'&&<button type="button" className="selected" aria-pressed="true" onClick={()=>chooseReminderZone(selectedZone)}>{zoneLabel(selectedZone)}</button>}
         </div></>}
-        <label>Notification time<input name="time" aria-invalid={fieldError==='time'} type="time" value={displayTime} onChange={e=>changeReminderTime(e.target.value)}/>{fieldError==='time'&&<small className="editor-field-error">{error}</small>}</label>
-        {hasOnDay&&<button className="midnight-option" type="button" onClick={()=>changeReminderTime('00:00')} aria-pressed={displayTime==='00:00'}>{displayTime==='00:00'?<Check size={13}/>:<Clock size={13}/>} Midnight (12:00 AM)</button>}
-        {hasOnDay&&hasAdvance&&displayTime==='00:00'&&<label>Advance reminder time<input type="time" value={draft.time} onChange={e=>{if(e.target.value)patch({time:e.target.value})}}/><small>For reminders before the event.</small></label>}
-        {primaryJob&&showEquivalent&&equivalentZone&&<div className="reminder-equivalent"><div className="reminder-equivalent-label"><Clock size={15}/>{equivalentZone==='local'?'Your local time':zoneLabel(equivalentZone)}</div><strong>{reminderClock(primaryJob.instant,equivalentZone)}</strong><small>{reminderDate(primaryJob.instant,equivalentZone)} · {dateRelation(primaryJob.instant,primaryJob.zone,equivalentZone)}</small></div>}
-        <label className="editor-followup"><span>Remind me again</span><input type="checkbox" className="editor-switch" checked={!!draft.followUp} onChange={e=>patch({followUp:e.target.checked,followUpTime:draft.followUpTime||'09:00'})}/></label>
-        {draft.followUp&&<label>Follow-up in my local time<input name="followUpTime" type="time" value={draft.followUpTime||'09:00'} onChange={e=>patch({followUpTime:e.target.value})}/><small>Only if you haven't marked the event as wished.</small>{fieldError==='followUpTime'&&<small className="editor-field-error">{error}</small>}</label>}
+        <div className="reminder-time-fields">
+         {hasOnDay&&<label>On the day<input name="onDayTime" aria-invalid={fieldError==='onDayTime'} type="time" value={displayTime} onChange={e=>changeOnDayTime(e.target.value)}/>{inlineTime(onDayJob)}{fieldError==='onDayTime'&&<small className="editor-field-error">{error}</small>}</label>}
+         {hasAdvance&&<label>Before the event<input name="time" aria-invalid={fieldError==='time'} type="time" value={draft.time} onChange={e=>changeAdvanceTime(e.target.value)}/>{inlineTime(advanceJob,true)}{fieldError==='time'&&<small className="editor-field-error">{error}</small>}</label>}
+        </div>
+        <label className="editor-followup"><span>Follow-up reminder</span><input type="checkbox" className="editor-switch" checked={!!draft.followUp} onChange={e=>patch({followUp:e.target.checked,followUpTime:draft.followUpTime||'09:00'})}/></label>
+        {draft.followUp&&<label>Follow-up in my local time<input name="followUpTime" type="time" value={draft.followUpTime||'09:00'} onChange={e=>patch({followUpTime:e.target.value})}/><small>An additional reminder after the celebration begins.</small>{fieldError==='followUpTime'&&<small className="editor-field-error">{error}</small>}</label>}
         {schedule.length>0&&<><button type="button" className="editor-expand reminder-schedule-toggle" aria-expanded={scheduleOpen} onClick={()=>setScheduleOpen(!scheduleOpen)}><CalendarDays size={17}/><span><strong>{scheduleOpen?'Hide':'View'} notification schedule</strong></span><ChevronDown size={15} className={scheduleOpen?'open':''}/></button>
         {scheduleOpen&&<div className="reminder-preview">{schedule.map(job=><div className="schedule-preview-row" key={job.id}><strong>{job.label}{+job.instant<Date.now()?' · Passed':''}</strong><span>{reminderDate(job.instant,'local')} · {reminderClock(job.instant,'local')} local</span>{resolveZone(job.zone)!==resolveZone('local')&&<small>{zoneLabel(job.zone)}: {reminderDate(job.instant,job.zone)} · {reminderClock(job.instant,job.zone)}</small>}</div>)}</div>}</>}
        </>}
       </div>}
 
      </div>
-     <div className="editor-section"><button type="button" className="editor-expand" aria-expanded={notesOpen} onClick={()=>setNotesOpen(!notesOpen)}><NotebookPen size={19}/><span><strong>Notes (optional)</strong>{!notesOpen&&draft.notes&&<small>{draft.notes}</small>}</span><ChevronDown size={17} className={notesOpen?'open':''}/></button>{notesOpen&&<textarea rows={3} placeholder="Add a personal note…" value={draft.notes} onChange={e=>patch({notes:e.target.value})}/>}</div>
+     <div className="editor-notes"><div className="editor-section"><button type="button" className="editor-expand" aria-expanded={notesOpen} onClick={()=>setNotesOpen(!notesOpen)}><NotebookPen size={19}/><span><strong>Notes (optional)</strong>{!notesOpen&&draft.notes&&<small>{draft.notes}</small>}</span><ChevronDown size={17} className={notesOpen?'open':''}/></button>{notesOpen&&<textarea rows={3} placeholder="Add a personal note…" value={draft.notes} onChange={e=>patch({notes:e.target.value})}/>}</div>
      {editing&&<button type="button" className="delete" onClick={()=>{if(window.confirm('Delete this event?'))onDelete()}}><Trash2 size={16}/> Delete event</button>}
+     </div>
     </div>
     <footer className="editor-footer">{error&&<p role="alert" className="error">{error}</p>}<button type="submit" className="primary-button" disabled={photoBusy}>{editing?'Save changes':'Save event'}</button></footer>
    </form>
   </section>
  </div>
 }
+
 

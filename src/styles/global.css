@@ -212,3 +212,22 @@
 .reminder-schedule-toggle{border-top:1px solid var(--line);padding:9px 0 0;min-height:36px}
 .reminder-schedule-toggle strong{font-size:12px}
 .reminder-preview .schedule-preview-row:first-child{border-top:0;padding-top:0}
+
+
+/* Independent notification times with unobtrusive, per-time conversions. */
+.editor-details,.editor-notes{display:flex;flex-direction:column;gap:15px;min-width:0}
+.reminder-time-fields{display:grid;gap:10px;min-width:0}
+.reminder-advanced label .inline-reminder-time{color:var(--accent);font-size:11px;line-height:1.4;font-weight:500}
+.reminder-alert-actions{justify-content:flex-end}
+@media(min-width:760px){
+  .event-editor{width:min(1080px,100%);max-width:none;max-height:calc(100dvh - 48px)}
+  .editor-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:max-content 1fr;grid-template-areas:"details reminders" "notes reminders";gap:14px 24px;align-content:start;align-items:start;padding:18px 24px 20px}
+  .editor-details{grid-area:details}
+  .editor-reminders{grid-area:reminders;border-top:0!important;margin-top:0!important;padding-top:0!important;padding-left:24px;border-left:1px solid var(--line);min-width:0}
+  .editor-notes{grid-area:notes}
+  .editor-footer{padding-inline:24px}
+  .editor-footer .primary-button{width:min(320px,100%);justify-self:end}
+  .editor-header{padding-inline:24px}
+}
+@media(min-width:1000px){.reminder-time-fields{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+@media(min-width:760px) and (max-width:899px){.editor-body{gap:12px 16px;padding-inline:18px}.editor-reminders{padding-left:16px}.editor-header,.editor-footer{padding-inline:18px}}
