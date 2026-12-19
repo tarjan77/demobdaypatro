@@ -566,7 +566,6 @@
 /* Large-monitor home: use the screen while retaining comfortable outer gutters.
    Let the five- or six-week month grid grow to fit the visible viewport. */
 @media(min-width:1250px){
- .calendar-home>.top{padding-inline:max(4%,calc((100% - 1840px)/2))}
  .calendar-home>main{width:92%;max-width:1840px;padding-inline:0;padding-bottom:24px}
  .calendar-home .layout{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(24px,2vw,38px);align-items:start}
  .calendar-home .calendar-area{min-width:0}
@@ -586,8 +585,6 @@
 html[data-theme=dark] .markers,html[data-theme=dark] .annual-markers{color:#e7ba6e}
 html[data-theme=dark] .markers .anniversary,html[data-theme=dark] .annual-markers .anniversary{color:#e3a1ac}
 .day.current .markers,.day.current .markers svg,.annual-day.today .annual-markers svg,.annual-day.today .annual-markers small{color:white}
-.annual-markers svg{width:12px;height:12px}
-.annual-markers{min-height:12px}
 .annual-compact-more{display:none}
 @media(min-width:700px){.markers svg{width:16px;height:16px}.markers small{font-size:10px}}
 @media(min-width:1250px){.markers svg{width:19px;height:19px}.markers{gap:3px}.markers small{font-size:11px}}
@@ -605,16 +602,12 @@ html[data-theme=dark] .markers .anniversary,html[data-theme=dark] .annual-marker
  .annual-home .annual-weekday{padding:0;line-height:15px}
  .annual-home .annual-day{min-height:0;padding:0}
  .annual-home .annual-day strong{font-size:12px;line-height:13px}
- .annual-home .annual-markers{min-height:13px;gap:2px}
- .annual-home .annual-markers svg{width:13px;height:13px}
- .annual-home .annual-markers small{font-size:9px;line-height:11px}
  .annual-home .legend{margin-top:8px;padding:8px 0 2px}
 }
 /* Short desktop viewports use inline markers to retain date legibility. */
 @media(min-width:1200px) and (max-height:860px){
  .annual-home .annual-day{flex-direction:row;gap:2px}
  .annual-home .annual-markers:empty{display:none}
- .annual-home .annual-markers svg{width:12px;height:12px}
  .annual-home .annual-markers small{font-size:8px}
 }
 @media(min-width:1200px) and (max-width:1450px) and (max-height:860px){
@@ -623,4 +616,16 @@ html[data-theme=dark] .markers .anniversary,html[data-theme=dark] .annual-marker
  .annual-home .annual-day strong{font-size:11px}
  .annual-home .annual-markers{gap:1px}
  .annual-home .annual-markers small{font-size:7px}
+}
+
+
+/* Keep the shared header stationary regardless of the active page or scrollbar. */
+@media(min-width:1000px){
+ html{scrollbar-gutter:stable both-edges}
+ .app>.top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);padding-inline:max(4%,calc((100% - 1840px)/2))}
+ .top>.brand{justify-self:start}
+ .top>.top-actions{justify-self:end}
+ .desktop-nav{display:grid;grid-template-columns:106px 90px 118px 100px;gap:8px}
+ .desktop-nav button{justify-content:center;white-space:nowrap}
+ .app:not(.calendar-home)>main{width:100%;max-width:1056px;padding-inline:28px}
 }
