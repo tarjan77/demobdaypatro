@@ -26,9 +26,10 @@ async function avatarPhoto(file:File):Promise<string>{
  }finally{URL.revokeObjectURL(url)}
 }
 
-type Props={initial:EventRecord;seedYear?:string;defaultTimes:DefaultTimes;editing:boolean;events:EventRecord[];onSave:(e:EventRecord)=>void;onClose:()=>void;onDelete:()=>void};
+type Props={initial:EventRecord;seedYear?:string;defaultTimes:DefaultTimes;editing:boolean;events:EventRecord[];onSave:(e:EventRecord)=>void|Promise<void>;onClose:()=>void;onDelete:()=>void|Promise<void>};
 export default function EventEditor({initial,seedYear,defaultTimes,editing,events,onSave,onClose,onDelete}:Props){
  const [draft,setDraft]=useState<EventRecord>(()=>({...initial,reminders:[...initial.reminders]}));
+ const [saving,setSaving]=useState(false);
  const [advanced,setAdvanced]=useState(false),[notesOpen,setNotesOpen]=useState(!!initial.notes),[error,setError]=useState(''),[photoBusy,setPhotoBusy]=useState(false),[photoError,setPhotoError]=useState('');
  const overlay=useRef<HTMLDivElement>(null),dialog=useRef<HTMLElement>(null),photoInput=useRef<HTMLInputElement>(null),swipeStart=useRef<number|null>(null);
  const [scheduleOpen,setScheduleOpen]=useState(false),[timePicker,setTimePicker]=useState<string|null>(null);
@@ -77,7 +78,7 @@ export default function EventEditor({initial,seedYear,defaultTimes,editing,event
  function openConfirmation(value:NonNullable<typeof confirmation>){confirmPrevious.current=document.activeElement as HTMLElement;setConfirmation(value)}
  function cancelConfirmation(){setConfirmation(null);requestAnimationFrame(()=>confirmPrevious.current?.focus())}
  useEffect(()=>{if(confirmation)confirmCancel.current?.focus()},[confirmation]);
- const dismiss=()=>{if(confirmation){cancelConfirmation();return}if(help){setHelp(false);return}if(timePicker){setTimePicker(null);return}if(yearOpen){setYearOpen(false);return}if(!dirty&&!photoBusy)onClose();else openConfirmation({kind:'discard'})};
+ const dismiss=()=>{if(saving)return;if(confirmation){cancelConfirmation();return}if(help){setHelp(false);return}if(timePicker){setTimePicker(null);return}if(yearOpen){setYearOpen(false);return}if(!dirty&&!photoBusy)onClose();else openConfirmation({kind:'discard'})};
  const dismissRef=useRef(dismiss);dismissRef.current=dismiss;
  useEffect(()=>{const previous=document.activeElement as HTMLElement|null;const oldOverflow=document.body.style.overflow;document.body.style.overflow='hidden';dialog.current?.focus();
  const keydown=(e:KeyboardEvent)=>{if(e.key==='Escape'){e.preventDefault();dismissRef.current();return}if(e.key!=='Tab')return;
@@ -102,7 +103,8 @@ export default function EventEditor({initial,seedYear,defaultTimes,editing,event
   setError('Enter a valid date before switching calendars.');
  }
  function invalid(field:string,message:string){setFieldError(field);setError(message);const control=dialog.current?.querySelector<HTMLElement>(`[name="${field}"]`);if(field.startsWith('reminder-'))setAdvanced(true);requestAnimationFrame(()=>{const el=control??dialog.current?.querySelector<HTMLElement>(`[name="${field}"]`);el?.focus({preventScroll:true});el?.scrollIntoView({block:'nearest',behavior:'smooth'})})}
- function submit(e:React.FormEvent){e.preventDefault();
+ async function persist(action:()=>void|Promise<void>){if(saving)return;setSaving(true);setError('');try{await action()}catch(e){setError(e instanceof Error?e.message:'Unable to save changes. Try again.')}finally{setSaving(false)}}
+ function submit(e:React.FormEvent){e.preventDefault();if(saving)return;
   const name=draft.name.trim();if(!name){invalid('name','Enter a name for this event.');return}
   if(draft.year&&!yearValid){invalid('year',draft.calendar==='BS'?`Enter a supported BS year (${BS_FIRST_YEAR}–${BS_LAST_YEAR}).`:'Enter a valid AD year.');return}
   if(!draft.repeat&&!draft.year){invalid('year','Enter the year for a one-time event.');return}
@@ -110,7 +112,7 @@ export default function EventEditor({initial,seedYear,defaultTimes,editing,event
   if(!dateValid){invalid('day',maxDay?`Enter a day between 1 and ${maxDay}.`:'Enter a valid date in the selected calendar.');return}
   for(const label of selectedReminders){if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(reminderPreference(draft,label).time)){invalid('reminder-'+label,'Choose a valid reminder time.');return}}
   const event={...draft,name};if(events.some(other=>similarEvent(event,other,now))){openConfirmation({kind:'duplicate',event});return}
-  onSave(event);
+  void persist(()=>onSave(event));
  }
  async function pickPhoto(file:File|undefined){if(!file)return;setPhotoBusy(true);setPhotoError('');try{patch({photo:await avatarPhoto(file)})}catch(e){setPhotoError(e instanceof Error?e.message:'Could not load photo.')}finally{setPhotoBusy(false)}}
  return <div className="overlay event-editor-overlay" ref={overlay} onClick={dismiss}>
@@ -190,14 +192,14 @@ export default function EventEditor({initial,seedYear,defaultTimes,editing,event
      {editing&&<button type="button" className="delete" onClick={()=>openConfirmation({kind:'delete'})}><Trash2 size={16}/> Delete event</button>}
      </div>
     </div>
-    <footer className="editor-footer">{error&&<p role="alert" className="error">{error}</p>}<button type="submit" className="primary-button" disabled={photoBusy}>{editing?'Save changes':'Save event'}</button></footer>
+    <footer className="editor-footer">{error&&<p role="alert" className="error">{error}</p>}<button type="submit" className="primary-button" disabled={photoBusy||saving}>{saving?"Saving…":editing?'Save changes':'Save event'}</button></footer>
    </form>
    {confirmation&&<div className="confirmation-backdrop" onClick={e=>{e.stopPropagation();cancelConfirmation()}}>
     <section className="confirmation-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-description" onClick={e=>e.stopPropagation()}>
      <span className={'confirmation-icon'+(confirmation.kind==='duplicate'?' duplicate':'')} >{confirmation.kind==='delete'?<Trash2 size={23}/>:<Info size={23}/>}</span>
      <h3 id="confirm-title">{confirmation.kind==='discard'?'Discard unsaved changes?':confirmation.kind==='delete'?'Delete this event?':'Similar event found'}</h3>
      <p id="confirm-description">{confirmation.kind==='discard'?'Your changes will not be saved if you leave.':confirmation.kind==='delete'?'This event and its reminders will be removed. This cannot be undone.':'A similar event already exists. Do you still want to save this one?'}</p>
-     <div className="confirmation-actions"><button type="button" className="confirm-cancel" ref={confirmCancel} onClick={cancelConfirmation}>{confirmation.kind==='discard'?'Keep editing':'Cancel'}</button><button type="button" className={'confirm-action'+(confirmation.kind==='duplicate'?' positive':'')} onClick={()=>{const action=confirmation;setConfirmation(null);if(action.kind==='discard')onClose();else if(action.kind==='delete')onDelete();else if(action.kind==='duplicate')onSave(action.event)}}>{confirmation.kind==='discard'?'Discard':confirmation.kind==='delete'?'Delete':'Save anyway'}</button></div>
+     <div className="confirmation-actions"><button type="button" className="confirm-cancel" ref={confirmCancel} onClick={cancelConfirmation}>{confirmation.kind==='discard'?'Keep editing':'Cancel'}</button><button type="button" className={'confirm-action'+(confirmation.kind==='duplicate'?' positive':'')} onClick={()=>{const action=confirmation;setConfirmation(null);if(action.kind==='discard')onClose();else if(action.kind==='delete')void persist(onDelete);else if(action.kind==='duplicate')void persist(()=>onSave(action.event))}}>{confirmation.kind==='discard'?'Discard':confirmation.kind==='delete'?'Delete':'Save anyway'}</button></div>
     </section>
    </div>}
   </section>

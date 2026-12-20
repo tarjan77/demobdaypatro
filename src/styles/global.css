@@ -629,3 +629,16 @@ html[data-theme=dark] .markers .anniversary,html[data-theme=dark] .annual-marker
  .desktop-nav button{justify-content:center;white-space:nowrap}
  .app:not(.calendar-home)>main{width:100%;max-width:1056px;padding-inline:28px}
 }
+
+/* Account dialog uses the existing Birthday Patro theme. */
+.account-overlay{align-items:center;padding:16px;z-index:30}
+.account-dialog{width:min(100%,420px);max-height:90dvh;overflow:auto;padding:24px;border-radius:22px;display:grid;gap:16px;color:var(--text)}
+.account-dialog .modal-head{margin:0}.account-dialog h2{font-size:23px;margin:0}.account-dialog p{font-size:13px;color:var(--muted);margin:0;line-height:1.5}
+.account-google,.account-secondary{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-weight:600;min-height:45px;color:var(--text)}
+.account-google:hover,.account-secondary:hover{background:var(--soft)}
+.account-divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px}.account-divider:before,.account-divider:after{content:'';flex:1;border-top:1px solid var(--line)}
+.account-form{display:grid;gap:12px}.account-form label{display:grid;gap:6px;font-size:13px;font-weight:600}.account-form input{width:100%;min-width:0;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--text);padding:12px;font:inherit;font-weight:400;outline:none}.account-form input:focus{border-color:var(--green);box-shadow:0 0 0 2px var(--soft)}
+.account-password{position:relative;display:flex}.account-password input{padding-right:44px}.account-password button{position:absolute;right:9px;top:50%;transform:translateY(-50%);display:grid;place-items:center;padding:6px;color:var(--muted)}
+.account-dialog .primary-button{width:100%;justify-self:stretch}.account-forgot{justify-self:end}.account-switch{text-align:center;font-size:13px;color:var(--muted)}.account-switch button{margin-left:3px}
+.account-identity{display:flex;align-items:center;gap:13px;color:var(--green)}.account-identity div{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}.account-identity small{color:var(--muted);font-size:12px}.account-message{display:flex;gap:8px;color:var(--green)!important}.account-dialog .error{color:#b54e4e}
+.account-loading{display:grid;place-items:center;min-height:100dvh;color:var(--muted);font-size:14px}.signed-in-icon{color:var(--green)}
