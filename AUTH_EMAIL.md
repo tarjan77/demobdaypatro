@@ -13,7 +13,7 @@ Paste the HTML below into the password reset message body if the console support
   <p>Hi there,</p>
   <p>We received a request to reset your Birthday Patro password. Choose a new password using the button below.</p>
   <p style="margin:28px 0"><a href="%LINK%" style="background:#477553;color:#fff;display:inline-block;padding:14px 24px;border-radius:8px;text-decoration:none;font-weight:bold">Reset my password</a></p>
-  <p style="font-size:13px;color:#667369">If the button doesn't work, <a href="%LINK%" style="color:#477553">click this link</a> or copy and paste the following address into your browser:</p>
+  <p style="font-size:13px;color:#667369">If the button doesn't work, copy and paste the following address into your browser:</p>
   <p style="font-size:12px;overflow-wrap:anywhere;word-break:break-all"><a href="%LINK%">%LINK%</a></p>
   <p>If you didn't request a password reset, you can safely ignore this message.</p>
   <p>Warm regards,<br>The Birthday Patro Team</p>

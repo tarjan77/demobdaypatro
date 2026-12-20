@@ -644,4 +644,6 @@ html[data-theme=dark] .markers .anniversary,html[data-theme=dark] .annual-marker
 .account-loading{display:grid;place-items:center;min-height:100dvh;color:var(--muted);font-size:14px}.signed-in-icon{color:var(--green)}
 .app-signin{display:flex!important;align-items:center;gap:5px;min-width:max-content;width:auto!important;padding-inline:9px!important;color:var(--green);font-size:12px;font-weight:650;white-space:nowrap}.app-signin svg{width:20px;height:20px}@media(max-width:380px){.app-signin{padding-inline:5px!important;font-size:11px;gap:3px}.app-signin svg{width:17px;height:17px}}
 .account-feedback:empty{display:none}.account-feedback .error{padding:10px;border-radius:10px;border:1px solid #b54e4e55;background:#b54e4e12}.account-recovery{display:grid;gap:14px;text-align:center}.account-recovery>svg{margin:auto;color:var(--green)}.account-recovery strong{overflow-wrap:anywhere}.account-switch button:disabled{opacity:.5}.account-dialog:focus{outline:none}.account-dialog .modal-head button:focus-visible{outline:2px solid var(--green)}
-.account-avatar{width:38px;height:38px;border-radius:50%;object-fit:cover}.account-dialog .account-delete{color:#b54e4e}
+.account-avatar{width:38px;height:38px;border-radius:50%;object-fit:cover}
+
+.account-deletion-link{color:var(--muted);text-decoration:none}.account-deletion-link:hover{color:var(--text)}
