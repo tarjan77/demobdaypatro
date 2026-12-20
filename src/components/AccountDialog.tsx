@@ -11,7 +11,7 @@ export function authMessage(error:unknown){
     case 'auth/weak-password': return 'Choose a password with at least 6 characters.';
     case 'auth/invalid-email': return 'Enter a valid email address.';
     case 'auth/popup-closed-by-user': return 'Google sign-in was closed. Try again when ready.';
-    case 'auth/popup-blocked': return 'Google sign-in could not open. Try the full-page sign-in on the sign-in page, or check your browser settings.';
+    case 'auth/popup-blocked': return 'Google sign-in could not open. Please try again or continue with email.';
     case 'auth/redirect-incomplete': return 'Google sign-in did not finish. Please try again or use email sign-in.';
     case 'auth/operation-not-supported-in-this-environment': return 'Google sign-in is unavailable in this browser. Try a regular browser window.';
     case 'auth/operation-not-allowed': return 'This sign-in method is not enabled. Please try another method.';

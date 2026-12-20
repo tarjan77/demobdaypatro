@@ -5,6 +5,7 @@ import {getFirestore} from 'firebase/firestore';
 // Only use a same-origin auth helper on a known deployment with a proxied
 // /__/auth route. Other deploy URLs keep the default Firebase popup helper.
 const redirectHosts = new Set([
+  'birthdaypatro.com',
   'demobdaypatro-git-v03-backend-tarjan-bhandaris-projects.vercel.app',
 ]);
 export const sameOriginGoogleAuth = typeof window !== 'undefined'
