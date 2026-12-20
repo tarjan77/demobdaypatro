@@ -1,0 +1,21 @@
+---
+import { CalendarDays, Cake, Heart, Star, ChevronLeft, ChevronRight, Bell, Plus } from 'lucide-react';
+import { civil, gridDates, parts, safeFormat } from '../lib/calendar';
+const example=civil(2026,11,19);
+const dates=gridDates(example,'AD');
+const highlights=[{day:15,Icon:Heart},{day:19,Icon:Cake},{day:23,Icon:Star}];
+const events=[{day:19,name:"Mom’s birthday",Icon:Cake,kind:'birthday',sub:'Today in Nepal'},{day:23,name:'Family celebration',Icon:Star,kind:'other',sub:'In 4 days'}];
+---
+<div class="product-preview" aria-label="Illustrative preview of Birthday Patro with example events">
+<div class="preview-toolbar"><div class="preview-segment"><span class="selected">AD</span><span>BS</span></div><div class="preview-today"><strong>Today: 19 December, 2026</strong><small>{safeFormat(example,'BS')} · Saturday</small></div><div class="preview-segment"><span class="selected">Month</span><span>Year</span></div></div>
+<div class="preview-body">
+<div class="preview-calendar">
+<div class="preview-month"><ChevronLeft size={16}/><div><strong>December 2026</strong><small>Mangsir / Poush 2083</small></div><ChevronRight size={16}/></div>
+<div class="preview-grid">
+{['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(v=><span class="preview-weekday">{v}</span>)}
+{dates.map(d=>{const current=d.getMonth()===11;const marker=current?highlights.find(h=>h.day===d.getDate()):undefined;const bs=parts(d,'BS');return <div class:list={['preview-day',!current&&'outside',d.getDay()===6&&'saturday',current&&d.getDate()===19&&'today']}><span class="preview-marker">{marker&&<marker.Icon size={13}/>}</span><b>{d.getDate()}</b><small>{bs.d}</small></div>})}
+</div><div class="preview-legend"><span><Cake size={12}/> Birthday</span><span><Heart size={12}/> Anniversary</span><span><Star size={12}/> Other</span></div>
+</div>
+<div class="preview-events"><h3>Upcoming events</h3><div class="preview-filters"><span>All</span><span>Birthdays</span><span>Other</span></div>{events.map(({day,name,Icon,kind,sub})=><div class="preview-event"><div class:list={['preview-avatar',kind]}><Icon size={17}/></div><div><strong>{name}</strong><small>{sub}</small></div><div class="preview-event-date"><strong>{safeFormat(civil(2026,11,day),'BS',false)}</strong><small>{day} Dec</small></div></div>)}<div class="preview-add"><Plus size={15}/> Add event</div><div class="preview-notice"><Bell size={16}/><span>Remind me at the right time.</span></div></div>
+</div>
+</div>

@@ -1,0 +1,20 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { CalendarDays, Repeat, Globe, Bell, Heart, Cloud, Lock, Download, Cake, ArrowRight, CalendarRange, Search } from 'lucide-react';
+const features=[
+[CalendarDays,'BS and AD together','Switch your primary calendar at any time, with the other calendar shown alongside it.'],
+[Repeat,'Recurring dates in the original calendar','Save a BS birthday once and it follows the BS date each year—even when its AD equivalent changes.'],
+[Globe,'Time-zone-aware celebrations','Keep Nepal-time celebrations and device-local reminders distinct.'],
+[Bell,'Flexible reminders','Choose event-day reminders and advance reminders, with adjustable times and time zones. In-app alerts currently require the app to be open.'],
+[Heart,'All your special occasions','Save birthdays, anniversaries and other recurring or one-time events, with optional photos and notes.'],
+[Cake,'Age and milestone tracking','Add the original year to see a birthday age or anniversary milestone. Leave it blank when you do not know it.'],
+[CalendarRange,'Month and year views','See a full month or a year at a glance, with event markers showing your special dates.'],
+[Search,'Find your people','Search and filter events, review past one-time events, and see upcoming celebrations.'],
+[Cloud,'Account synchronization','Sign in with Google or email to save events to your account. Guest events can be copied into your account manually.'],
+[Download,'Data and backup','Export events to a JSON backup and import them later, including in guest mode.'],
+[Lock,'Private by design','Account events are protected by owner-specific database access rules. Device settings stay local.']
+] as const;
+---
+<SiteLayout title="Features · Birthday Patro" description="Discover dual BS/AD calendars, recurring birthdays, flexible reminders, cloud events and more.">
+<section class="site-container content-page"><div class="content-heading"><h1>Everything for your special days.</h1><p>A thoughtful personal calendar with the features you need to stay connected.</p></div><div class="feature-grid content-feature-grid">{features.map(([Icon,title,text])=><article class="feature-card"><div class="feature-icon"><Icon size={25}/></div><h3>{title}</h3><p>{text}</p></article>)}</div><div class="content-cta"><a class="site-button" href="/signup">Get started <ArrowRight size={17}/></a><a class="site-button secondary" href="/app">Explore calendar</a></div></section>
+</SiteLayout>

@@ -1,0 +1,25 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import {ChevronRight,ArrowRight} from 'lucide-react';
+const groups=[
+{title:'Calendars and events',questions:[
+['What is Bikram Sambat (BS)?','BS is the calendar commonly used in Nepal. Birthday Patro lets you use BS or Gregorian (AD) as the primary calendar and displays the other alongside it.'],
+['Why can a BS birthday have a different AD date each year?','The two calendars have different month lengths and year boundaries. A recurring event stays on its original month and day in its saved calendar.'],
+['Does changing the calendar view change my birthdays?','No. Changing the primary calendar changes the way you view dates. It does not change the original recurrence rule for saved events.'],
+['Can I save an event without the year?','Yes, for recurring events. A year is needed for one-time events and to calculate ages or anniversary milestones.'],
+['How accurate are calendar conversions?','Birthday Patro uses a locally maintained BS date table. Historical dates have been checked against a reference calendar; future month lengths may change or require updates. Conversion is limited to the supported date range.'],
+['Where can I find past one-time events?','Open Events and select All events. You can search, view and edit saved one-time events even after their date has passed.']]},
+{title:'Reminders and time zones',questions:[
+['How do event-day reminders work?','When adding or editing an event, enable its event-day reminder and choose a time. The default for a birthday is midnight in the event’s time zone. Other defaults can be changed in Settings.'],
+['Can I set multiple reminders?','Yes. Choose additional offsets such as one day or one week before the celebration. Advanced settings allow custom times and time zones.'],
+['Will reminders arrive if the browser is closed?','Not yet. The current version delivers in-app alerts while the app is open and visible. Background notifications are a planned feature.'],
+['Why is a Nepal-time reminder showing on the previous day in my local time?','Nepal may already be on the next calendar day when it is still the previous day where you live. The Reminders page shows the trigger in device-local time and identifies the event time when relevant.']]},
+{title:'Accounts, guest mode and backup',questions:[
+['Do I need to create an account?','No. Guest mode saves events in this browser. Create an account to store events in the cloud and access them across devices.'],
+['How do I copy guest events into my account?','Sign in, open Settings, then Data & backup. If there are guest events available, choose Copy guest events. Existing duplicates are skipped; the guest copy stays on your device.'],
+['Can I export my calendar?','Yes. In Settings, choose Export events to download a JSON backup. Import events accepts compatible Birthday Patro backups.'],
+['Why do I need to verify my email?','Email/password accounts must verify their address before accessing cloud events. Use the verification link from your inbox, then return to the sign-in page and confirm verification.'],
+['How do I delete my account?','Use the Account deletion page for the current deletion process. You can also delete individual events directly from the app.']]
+}];
+---
+<SiteLayout title="Help & FAQ · Birthday Patro" description="How to use Birthday Patro, BS/AD recurrence, time zones, reminders, accounts and backups."><section class="site-container content-page"><div class="content-heading"><h1>How can we help?</h1><p>Everything you need to know about your calendar, events, reminders and account.</p></div><div class="prose-card">{groups.map(group=><><h2>{group.title}</h2><div class="faq-list">{group.questions.map(([q,a])=><details><summary>{q}<ChevronRight size={18}/></summary><p>{a}</p></details>)}</div></>)}<h2>Still need help?</h2><p>Tell us what is happening and we’ll help you investigate.</p><a class="site-button" href="/contact">Contact us <ArrowRight size={17}/></a></div></section></SiteLayout>
