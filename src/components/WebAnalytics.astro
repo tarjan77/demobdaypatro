@@ -3,8 +3,8 @@ const enabled=import.meta.env.VERCEL_ENV==='production';
 ---
 {enabled&&<span id="bp-web-analytics" hidden></span>}
 <script>
- import {inject} from '@vercel/analytics';
- import {analyticsPage,browserAnalyticsDisabled,ANALYTICS_CHANGE,ANALYTICS_PREFERENCE} from '../lib/analytics';
+ import {inject,pageview} from '@vercel/analytics';
+ import {analyticsPage,browserAnalyticsDisabled,ANALYTICS_CHANGE,ANALYTICS_PREFERENCE,ANALYTICS_NAVIGATION} from '../lib/analytics';
  if(document.getElementById('bp-web-analytics')&&analyticsPage(location.href)){
   // Retire old GA cookies without touching app or authentication storage.
   for(const name of document.cookie.split(';').map(c=>c.trim().split('=')[0])){
@@ -13,17 +13,27 @@ const enabled=import.meta.env.VERCEL_ENV==='production';
     document.cookie=name+'=; Max-Age=0; path=/; domain=birthdaypatro.com; Secure; SameSite=Lax';
    }
   }
-  let started=false;
+  let started=false,lastPage='';
+  function track(){
+   const url=analyticsPage(location.href);
+   if(browserAnalyticsDisabled()){lastPage='';return;}
+   if(!started||!url||url===lastPage)return;
+   lastPage=url;pageview({});
+  }
   function start(){
-   if(started||browserAnalyticsDisabled())return;
+   if(browserAnalyticsDisabled()){lastPage='';return;}
+   if(started){track();return;}
    started=true;
-   inject({mode:'production',framework:'astro',beforeSend:event=>{
+   inject({mode:'production',framework:'astro',disableAutoTrack:true,beforeSend:event=>{
     if(browserAnalyticsDisabled()||event.type!=='pageview')return null;
     const url=analyticsPage(event.url);
     return url?{type:'pageview',url}:null;
    }});
+   track();
   }
   start();
+  window.addEventListener(ANALYTICS_NAVIGATION,track);
+  window.addEventListener('popstate',track);
   window.addEventListener(ANALYTICS_CHANGE,start);
   window.addEventListener('storage',event=>{if(event.key===ANALYTICS_PREFERENCE||event.key===null)start()});
  }

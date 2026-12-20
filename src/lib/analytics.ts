@@ -2,6 +2,7 @@ import {readAppTab} from './appNavigation';
 
 export const ANALYTICS_PREFERENCE='bp-web-analytics-v1';
 export const LEGACY_CONSENT='bp-analytics-consent-v1';
+export const ANALYTICS_NAVIGATION='bp:analytics-navigation';
 export const ANALYTICS_CHANGE='bp:analytics-preference-change';
 const publicPages=new Set(['/','/about','/features','/help','/contact','/privacy','/terms']);
 export function analyticsPage(href:string):string|null{
