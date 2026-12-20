@@ -657,7 +657,7 @@ html[data-theme=dark] .markers .anniversary,html[data-theme=dark] .annual-marker
 @media(prefers-reduced-motion:reduce){.account-feedback .error{animation:none}}
 
 /* Account menu: anchored to the right edge of the header, without a backdrop. */
-.profile-menu-anchor{position:relative;display:flex;justify-content:flex-end;min-width:76px}
+.profile-menu-anchor{position:relative;display:flex;justify-content:flex-end;min-width:0}
 .profile-trigger{min-width:40px}.profile-avatar{display:grid;place-items:center;width:32px;height:32px;flex-shrink:0;border-radius:50%;overflow:hidden;background:var(--soft);color:var(--accent);font-size:13px;font-weight:700}
 .profile-avatar img{width:100%;height:100%;object-fit:cover}
 .profile-dropdown{position:absolute;right:0;top:calc(100% + 8px);z-index:25;width:min(300px,calc(100vw - 28px));padding:12px;border-radius:15px;box-shadow:0 12px 35px #122b1d20;animation:profile-menu-in 150ms ease-out}
@@ -688,3 +688,16 @@ html[data-theme=dark] .markers .anniversary,html[data-theme=dark] .annual-marker
 .editor-repeat-label{flex:1;line-height:1.35}
 .recurrence-hint{margin-top:-6px}
 @media(max-width:380px){.event-editor .recurrence-other button{padding-inline:5px;font-size:10px}}
+
+/* Compact recurrence layout and intrinsic header actions. */
+.event-editor .recurrence-control{display:grid;gap:2px}
+.event-editor .editor-repeat{min-height:0}
+.event-editor .recurrence-hint{margin:0;line-height:1.35}
+.event-editor .recurrence-segment:not(.recurrence-other){padding:1px;gap:0}
+.event-editor .recurrence-segment:not(.recurrence-other)::before{inset:1px auto 1px 1px;width:calc((100% - 2px)/2)}
+.event-editor .recurrence-segment:not(.recurrence-other) button{min-width:27px;min-height:23px;padding:2px 5px;font-size:10px}
+.top .top-actions{display:flex;align-items:center;gap:6px;width:auto;justify-content:flex-end}
+.top .profile-trigger:not(.app-signin){width:40px;min-width:40px;padding:0}
+@media(max-width:999px){.event-editor .recurrence-segment:not(.recurrence-other) button{min-height:29px;min-width:32px}}
+
+.deletion-status-banner{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;background:var(--soft);color:var(--text);font-size:13px;padding:10px;text-align:center}.deletion-status-banner a{color:var(--accent);font-weight:650;text-decoration:underline}

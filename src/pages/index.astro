@@ -1,4 +1,5 @@
 ---
+import {HeroActions,FinalAction} from '../components/SiteAccount';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import CalendarPreview from '../components/CalendarPreview.astro';
 import { ArrowRight, CalendarDays, Repeat, Globe, Heart, Bell, Cloud, Lock, Plus, Check, Cake, ChevronRight } from 'lucide-react';
@@ -23,8 +24,7 @@ const faq=[
 <div class="hero-context"><span></span> Rooted in Nepal. Made for everywhere.</div>
 <h1>Different calendars.<br/><em>The same special<br class="hero-desktop-break"/> people.</em></h1>
 <p>Remember birthdays, anniversaries and the moments that matter, in Bikram Sambat and Gregorian calendars—wherever life takes you.</p>
-<div class="hero-actions"><a class="site-button" href="/signup">Get started for free <ArrowRight size={19}/></a><a class="site-button secondary" href="/app">Explore calendar</a></div>
-<small class="hero-note"><Check size={15}/> No account needed to explore.</small>
+<HeroActions client:load/>
 </div>
 <div class="hero-visual"><CalendarPreview/><div class="hero-floating"><span><Cake size={21}/></span><div><strong>Mom’s birthday starts in Nepal</strong><small>One day, two calendars.</small></div><Heart size={17}/></div></div>
 </div></section>
@@ -32,5 +32,5 @@ const faq=[
 <section class="site-section features-section"><div class="site-container"><div class="section-heading"><h2>A little care, built into every date.</h2><p>Everything you need to remember your people, without unnecessary clutter.</p></div><div class="feature-grid">{features.map(({icon:Icon,title,text})=><article class="feature-card"><div class="feature-icon"><Icon size={26}/></div><h3>{title}</h3><p>{text}</p></article>)}</div><a class="site-inline-link centered" href="/features">Explore all features <ArrowRight size={16}/></a></div></section>
 <section class="site-section steps-section"><div class="site-container"><div class="section-heading"><h2>Three simple steps.</h2><p>Set it up once. Keep remembering the right day.</p></div><div class="steps-grid">{[{icon:Plus,title:'Add a special day',text:'Enter a birthday, anniversary or another occasion.'},{icon:CalendarDays,title:'Choose their calendar',text:'Save the date in BS or AD, and choose when to repeat.'},{icon:Bell,title:'Set your reminders',text:'Pick the times and time zones that fit your life.'}].map(({icon:Icon,title,text},i)=><article><span class="step-icon"><Icon size={28}/></span><span class="step-count">{i+1}.</span><h3>{title}</h3><p>{text}</p></article>)}</div></div></section>
 <section class="site-section faq-section"><div class="site-container faq-grid"><div><h2>Good to know.</h2><p>Questions about calendars, accounts or reminders?</p><a class="site-inline-link" href="/help">Visit the help center <ArrowRight size={16}/></a></div><div class="faq-list">{faq.map(([q,a])=><details><summary>{q}<ChevronRight size={18}/></summary><p>{a}</p></details>)}</div></div></section>
-<section class="site-container final-cta"><div><h2>Never let a meaningful day pass unnoticed.</h2><p>Start your personal calendar today.</p></div><a class="site-button light" href="/signup">Get started <ArrowRight size={18}/></a></section>
+<section class="site-container final-cta"><div><h2>Never let a meaningful day pass unnoticed.</h2><p>Start your personal calendar today.</p></div><FinalAction client:load/></section>
 </SiteLayout>

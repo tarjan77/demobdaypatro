@@ -1,5 +1,5 @@
 import {type Calendar,type EnteredDate,type EventRecord,parts,validDate,recurringMonthBounds,key} from './calendar';
-import {celebrationZone} from './reminders';
+import {celebrationZone,defaultCelebrationZone} from './reminders';
 export type RecurrenceChoice=Calendar|'never';
 
 // The saved date fields always represent the recurrence calendar (or the
@@ -12,9 +12,9 @@ export function validEnteredDate(raw:unknown,event:EventRecord):EnteredDate|unde
  const canonical=validDate(Number(event.year),event.month,event.day,event.calendar);
  if(original&&canonical&&key(original)===key(canonical))return {calendar:d.calendar,year:d.year,month:d.month,day:d.day};
 }
-export function entryDraft(event:EventRecord):EventRecord{
+export function entryDraft(event:EventRecord,preserveZone=true):EventRecord{
  const {enteredDate,...base}=event;
- return {...base,...validEnteredDate(enteredDate,event),repeat:event.type!=='Other'||event.repeat,reminders:[...event.reminders]};
+ return {...base,...(preserveZone?{celebrationZone:celebrationZone(event)}:{}),...validEnteredDate(enteredDate,event),repeat:event.type!=='Other'||event.repeat,reminders:[...event.reminders]};
 }
 export function recurrenceChoice(event:EventRecord):RecurrenceChoice{
  return event.type==='Other'&&!event.repeat?'never':event.calendar;
@@ -31,7 +31,7 @@ export function buildRecurringEvent(draft:EventRecord,choice:RecurrenceChoice):E
  try{
   const p=parts(original!,calendar);
   return {...base,repeat,calendar,year:String(p.y),month:p.m,day:p.d,
-   celebrationZone:celebrationZone(draft),
+   celebrationZone:draft.celebrationZone??defaultCelebrationZone(calendar),
    enteredDate:{calendar:draft.calendar,year:draft.year,month:draft.month,day:draft.day}};
  }catch{return null}
 }

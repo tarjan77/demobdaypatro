@@ -6,7 +6,7 @@ import {Bell,Camera,Cake,Check,ChevronDown,Clock,Heart,NotebookPen,Star,SlidersH
 import {type Calendar,type EventRecord,type EventType,format,months,nextOccurrence,other,parts,today,validDate,daysInMonth,recurringMonthBounds,supportedYear,BS_FIRST_YEAR,BS_LAST_YEAR,key,safeFormat} from '../lib/calendar';
 
 const types=[{name:'Birthday' as const,Icon:Cake},{name:'Anniversary' as const,Icon:Heart},{name:'Other' as const,Icon:Star}];
-import {ADDITIONAL_REMINDER_OPTIONS,ADDITIONAL_ON_DAY,ON_DAY,availableZones,defaultReminder,reminderPreference,reminderLabel,celebrationZone,zoneLabel,zoneOffsetLabel,timeLabel,nextCelebration,reminderJobs,resolveZone,reminderClock,reminderDate,dateRelation,isFutureBirthDate,convertEventDate} from '../lib/reminders';
+import {ADDITIONAL_REMINDER_OPTIONS,ADDITIONAL_ON_DAY,ON_DAY,availableZones,defaultCelebrationZone,defaultReminder,reminderPreference,reminderLabel,celebrationZone,zoneLabel,zoneOffsetLabel,timeLabel,nextCelebration,reminderJobs,resolveZone,reminderClock,reminderDate,dateRelation,isFutureBirthDate,convertEventDate} from '../lib/reminders';
 export {REMINDER_OPTIONS} from '../lib/reminders';
 export function eventName(e:EventRecord){const name=e.name.trim();return e.type==='Birthday'&&!/\bbirthday\b/i.test(name)?`${name}’s birthday`:name}
 
@@ -29,11 +29,12 @@ async function avatarPhoto(file:File):Promise<string>{
 
 type Props={initial:EventRecord;seedYear?:string;defaultTimes:DefaultTimes;editing:boolean;events:EventRecord[];onSave:(e:EventRecord)=>void|Promise<void>;onClose:()=>void;onDelete:()=>void|Promise<void>};
 export default function EventEditor({initial,seedYear,defaultTimes,editing,events,onSave,onClose,onDelete}:Props){
- const [draft,setDraft]=useState<EventRecord>(()=>entryDraft(initial));
+ const [draft,setDraft]=useState<EventRecord>(()=>entryDraft(initial,editing));
  const [recurrence,setRecurrence]=useState<RecurrenceChoice>(()=>recurrenceChoice(initial));
  const recurrenceExplicit=useRef(editing);
  const [saving,setSaving]=useState(false);
  const [advanced,setAdvanced]=useState(false),[notesOpen,setNotesOpen]=useState(!!initial.notes),[error,setError]=useState(''),[photoBusy,setPhotoBusy]=useState(false),[photoError,setPhotoError]=useState('');
+ const backdropStart=useRef<{x:number;y:number;id:number}|null>(null);
  const overlay=useRef<HTMLDivElement>(null),dialog=useRef<HTMLElement>(null),photoInput=useRef<HTMLInputElement>(null),swipeStart=useRef<number|null>(null);
  const [scheduleOpen,setScheduleOpen]=useState(false),[timePicker,setTimePicker]=useState<string|null>(null);
  const [yearOpen,setYearOpen]=useState(false);
@@ -55,7 +56,8 @@ export default function EventEditor({initial,seedYear,defaultTimes,editing,event
  const original=draft.year&&dateValid?referenceDate(draft,now):null;
  const repeating=recurrence!=='never',crossCalendar=repeating&&recurrence!==draft.calendar,yearRequired=!repeating||crossCalendar;
  const resolved=buildRecurringEvent(draft,recurrence);
- const eventForReminder=resolved??draft;
+ const eventForReminder=resolved??{...draft,celebrationZone:draft.celebrationZone??defaultCelebrationZone(recurringCalendar())};
+ function recurringCalendar():Calendar{return recurrence==='never'?draft.calendar:recurrence}
  const futureBirth=isFutureBirthDate(draft);
  const next=resolved&&repeating?nextCelebration(resolved):null;
  const convertedDate=original??(!draft.year&&!crossCalendar&&repeating?next:null),converted=convertedDate?safeFormat(convertedDate,other(draft.calendar)):null,age=resolved?milestone(resolved,next):null;
@@ -75,7 +77,7 @@ export default function EventEditor({initial,seedYear,defaultTimes,editing,event
  const canMiss=!!(resolved&&repeating&&recurrenceBounds&&resolved.day>recurrenceBounds.min&&resolved.day<=recurrenceBounds.max);
  const yearHint=crossCalendar?(draft.year?'Year required for accurate calendar conversion.':'Enter the year to calculate the corresponding '+recurrence+' date.'):!repeating?'Enter a year for this one-time event.':draft.type==='Birthday'?'Add the birth year to see their age on upcoming birthdays.':draft.type==='Anniversary'?'Add the original year to track anniversary milestones.':'The year is optional for events that repeat annually.';
  useEffect(()=>{if(!yearOpen)return;const outside=(e:Event)=>{if(!yearArea.current?.contains(e.target as Node))setYearOpen(false)};document.addEventListener('pointerdown',outside);document.addEventListener('focusin',outside);return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('focusin',outside)}},[yearOpen]);
- const dirty=JSON.stringify(draft)!==JSON.stringify(entryDraft(initial))||recurrence!==recurrenceChoice(initial);
+ const dirty=JSON.stringify(draft)!==JSON.stringify(entryDraft(initial,editing))||recurrence!==recurrenceChoice(initial);
  function openConfirmation(value:NonNullable<typeof confirmation>){confirmPrevious.current=document.activeElement as HTMLElement;setConfirmation(value)}
  function cancelConfirmation(){setConfirmation(null);requestAnimationFrame(()=>confirmPrevious.current?.focus())}
  useEffect(()=>{if(confirmation)confirmCancel.current?.focus()},[confirmation]);
@@ -88,7 +90,7 @@ export default function EventEditor({initial,seedYear,defaultTimes,editing,event
  function patch(update:Partial<EventRecord>){setDraft(d=>({...d,...update}));setError('');setFieldError('')}
  function patchDate(update:Partial<Pick<EventRecord,'day'|'month'|'year'>>){dateHistory.current={};patch(update)}
  function toggleReminder(label:string){patch({reminders:draft.reminders.includes(label)?draft.reminders.filter(r=>r!==label):[...draft.reminders,label]})}
- function changePreference(label:string,field:'time'|'zone',value:string){if(!value)return;const def=defaultReminder(eventForReminder,label),pref={...draft.reminderPreferences?.[label]};if(value===def[field])delete pref[field];else pref[field]=value;patch({reminderPreferences:{...draft.reminderPreferences,[label]:pref}})}
+ function changePreference(label:string,field:'time'|'zone',value:string){if(!value)return;const def=defaultReminder(eventForReminder,label),pref={...draft.reminderPreferences?.[label]};if(field==='time'&&value===def[field])delete pref[field];else pref[field]=value;patch({reminderPreferences:{...draft.reminderPreferences,[label]:pref}})}
  function changeClockPart(label:string,time:string,part:'hour'|'minute'|'period',value:string){
   const [h,m]=time.split(':').map(Number);const hour=part==='hour'?Number(value)%12+(h>=12?12:0):part==='period'?h%12+(value==='PM'?12:0):h;
   const minute=part==='minute'?Number(value):m;changePreference(label,'time',`${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}`);
@@ -100,7 +102,7 @@ export default function EventEditor({initial,seedYear,defaultTimes,editing,event
   setYearOpen(false);
   dateHistory.current[draft.calendar]={day:draft.day,month:draft.month,year:draft.year};
   const converted=dateHistory.current[calendar]??(dateValid?convertEventDate(draft,calendar):null);
-  if(converted){if(!recurrenceExplicit.current&&recurrence!=='never')setRecurrence(calendar);patch({calendar,...converted,...(editing||recurrenceExplicit.current?{celebrationZone:celebrationZone(eventForReminder)}:{})});return}
+  if(converted){if(!recurrenceExplicit.current&&recurrence!=='never')setRecurrence(calendar);patch({calendar,...converted});return}
   setError('Enter a valid date before switching calendars.');
  }
  function invalid(field:string,message:string){setFieldError(field);setError(message);const control=dialog.current?.querySelector<HTMLElement>(`[name="${field}"]`);if(field.startsWith('reminder-'))setAdvanced(true);requestAnimationFrame(()=>{const el=control??dialog.current?.querySelector<HTMLElement>(`[name="${field}"]`);el?.focus({preventScroll:true});el?.scrollIntoView({block:'nearest',behavior:'smooth'})})}
@@ -117,7 +119,7 @@ export default function EventEditor({initial,seedYear,defaultTimes,editing,event
   void persist(()=>onSave(event));
  }
  async function pickPhoto(file:File|undefined){if(!file)return;setPhotoBusy(true);setPhotoError('');try{patch({photo:await avatarPhoto(file)})}catch(e){setPhotoError(e instanceof Error?e.message:'Could not load photo.')}finally{setPhotoBusy(false)}}
- return <div className="overlay event-editor-overlay" ref={overlay} onClick={dismiss}>
+ return <div className="overlay event-editor-overlay" ref={overlay} onPointerDown={e=>{backdropStart.current=e.target===e.currentTarget&&e.button===0&&e.isPrimary?{x:e.clientX,y:e.clientY,id:e.pointerId}:null}} onPointerCancel={()=>{backdropStart.current=null}} onPointerUp={e=>{const start=backdropStart.current;backdropStart.current=null;if(start&&e.target===e.currentTarget&&e.pointerId===start.id&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<8)dismiss()}}>
   <section className="event-editor card" ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="event-editor-title" onClick={e=>e.stopPropagation()}>
    <header className="editor-header" inert={!!confirmation}>
     <div className="editor-handle" aria-hidden="true" onTouchStart={e=>{swipeStart.current=e.touches[0].clientY}} onTouchEnd={e=>{const start=swipeStart.current;swipeStart.current=null;if(start!==null&&e.changedTouches[0].clientY-start>70)dismiss()}}><span/></div>
@@ -143,8 +145,8 @@ export default function EventEditor({initial,seedYear,defaultTimes,editing,event
       </div>
       {(fieldError==='day'||fieldError==='year')?<p className="editor-field-error" role="alert">{error}</p>:draft.year&&!yearValid&&draft.year.length===4?<p className="editor-field-error">{draft.calendar==='BS'?'Supported BS years: '+BS_FIRST_YEAR+'–'+BS_LAST_YEAR+'.':'Enter a valid AD year.'}</p>:futureBirth?<p className="editor-field-error">Date of birth cannot be in the future.</p>:maxDay>0&&draft.day>maxDay?<p className="editor-field-error">This month has {maxDay} days. Choose a valid day.</p>:<p className="editor-year-hint">{yearHint}</p>}
       <div className="editor-conversion"><CalendarDays size={19}/><div className="conversion-content"><small>{original||!repeating||crossCalendar?'Corresponding date in '+other(draft.calendar):(draft.type==='Birthday'?'Next birthday in ':draft.type==='Anniversary'?'Next anniversary in ':'Next occurrence in ')+other(draft.calendar)}</small><div className="conversion-date-row"><strong>{converted??(yearRequired&&!draft.year?'Enter a year to convert':!dateValid?'Enter a valid date':'Conversion unavailable')}</strong></div></div></div>
-      <div className="editor-repeat"><span className="editor-repeat-label">{draft.type==='Other'?'Repeat':'Repeat every year in'}</span><div className={'segment sliding-segment recurrence-segment'+(draft.type==='Other'?' recurrence-other':'')} role="group" aria-label="Recurrence" data-active={draft.type==='Other'?['never','AD','BS'].indexOf(recurrence):recurrence==='BS'?1:0}>{(draft.type==='Other'?['never','AD','BS'] as const:['AD','BS'] as const).map(c=><button key={c} type="button" className={recurrence===c?'chosen':''} aria-pressed={recurrence===c} onClick={()=>chooseRepeat(c)}>{c==='never'?'Never':draft.type==='Other'?'Yearly ('+c+')':c}</button>)}</div></div>
-      {resolved&&repeating&&<p className="editor-year-hint recurrence-hint">Repeats on {resolved.day} {months[resolved.calendar][resolved.month]} every year.{age&&' · '+age+' next time.'}</p>}
+      <div className="recurrence-control"><div className="editor-repeat"><span className="editor-repeat-label">{draft.type==='Other'?'Repeat':'Repeat every year in'}</span><div className={'segment sliding-segment recurrence-segment'+(draft.type==='Other'?' recurrence-other':'')} role="group" aria-label="Recurrence" data-active={draft.type==='Other'?['never','AD','BS'].indexOf(recurrence):recurrence==='BS'?1:0}>{(draft.type==='Other'?['never','AD','BS'] as const:['AD','BS'] as const).map(c=><button key={c} type="button" className={recurrence===c?'chosen':''} aria-pressed={recurrence===c} onClick={()=>chooseRepeat(c)}>{c==='never'?'Never':draft.type==='Other'?'Yearly ('+c+')':c}</button>)}</div></div>
+      {resolved&&repeating&&<p className="editor-year-hint recurrence-hint">Repeats on {resolved.day} {months[resolved.calendar][resolved.month]} every year{age&&' · '+age}</p>}</div>
       {crossCalendar&&draft.year&&dateValid&&!resolved&&<p className="editor-field-error" role="alert">This date is outside the supported {recurrence} calendar range.</p>}
       {canMiss&&<label className="editor-missing">When this date is unavailable<AppSelect aria-label="When this date is unavailable" value={draft.missingDate??'skip'} onChange={value=>patch({missingDate:value as EventRecord['missingDate']})}><option value="last-day">Use the last day of the month</option><option value="skip">Skip that year</option></AppSelect></label>}
      </div>

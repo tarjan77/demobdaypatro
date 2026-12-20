@@ -12,3 +12,20 @@
 
 @keyframes auth-error-shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
 @media(prefers-reduced-motion:reduce){.auth-alert{animation:none}}
+
+/* Public pages use the same account menu as the calendar. */
+.site-nav-actions .profile-menu-anchor{position:relative;display:flex;min-width:0}
+.site-nav-actions .profile-trigger{width:40px;height:40px;display:grid;place-items:center;border:0;background:transparent;border-radius:50%;padding:0}
+.site-nav-actions .profile-avatar{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;overflow:hidden;background:var(--ss);color:var(--sg);font-size:13px;font-weight:700;flex-shrink:0}
+.site-nav-actions .profile-avatar img{width:100%;height:100%;object-fit:cover}
+.site-nav-actions .profile-dropdown{position:absolute;right:0;top:calc(100% + 8px);z-index:25;width:min(290px,calc(100vw - 28px));padding:12px;border:1px solid var(--sl);border-radius:15px;background:white;box-shadow:0 12px 35px #122b1d20;white-space:normal}
+.site-nav-actions .profile-dropdown-identity{display:flex;gap:10px;align-items:center;padding:6px 5px 12px}
+.site-nav-actions .profile-dropdown-identity .profile-avatar{width:40px;height:40px}
+.site-nav-actions .profile-dropdown-identity>div{min-width:0;overflow-wrap:anywhere;display:grid;gap:3px}
+.site-nav-actions .profile-dropdown-identity strong{font-size:14px}
+.site-nav-actions .profile-dropdown-identity small{font-size:12px;color:var(--sm)}
+.site-nav-actions .profile-menu-action{display:flex;align-items:center;gap:10px;width:100%;border:0;border-top:1px solid var(--sl);background:white;padding:12px 6px;text-align:left;color:inherit;font-size:13px}
+.site-nav-actions .profile-menu-action:hover{background:var(--ss)}
+.site-nav-actions .profile-menu-action svg:last-child:not(:first-child){margin-left:auto}
+@media(max-width:480px){.site-nav-actions{gap:5px}.site-nav-actions .profile-trigger{width:34px;height:36px}}
+.deletion-controls{display:grid;gap:12px;justify-items:start}.deletion-controls h2,.deletion-controls p{margin:0}.deletion-danger{background:#a73f41;color:#fff;border:0;border-radius:10px;padding:12px 16px;font-weight:650}.deletion-confirm{width:min(100%,420px);display:grid;gap:12px;padding:16px;border:1px solid var(--sl);border-radius:12px}.deletion-confirm .auth-link{border:0;background:none;justify-self:start}

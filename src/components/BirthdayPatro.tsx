@@ -1,5 +1,6 @@
 import AccountDialog,{authMessage} from './AccountDialog';
 import {auth} from '../lib/firebase';
+import {deletionRequest,type DeletionRequest} from '../lib/accountDeletion';
 import {finishGoogleRedirect} from '../lib/googleAuth';
 import {onAuthStateChanged,signOut,type User} from 'firebase/auth';
 import {useCloudEvents,storeEvent,removeEvent,importCloudEvents} from '../lib/cloudEvents';
@@ -30,15 +31,17 @@ function loadDefaultReminders():string[]{
 }
 function sample():EventRecord[]{return [0,3,5].map((n,i)=>{const c:Calendar=i===2?'AD':'BS',p=parts(addDays(today(),n),c);return {id:'sample'+i,name:['Mom’s birthday','Wedding anniversary','Alex’s birthday'][i],type:i===1?'Anniversary':'Birthday',calendar:c,month:p.m,day:p.d,year:'',repeat:true,reminders:[...DEFAULT_REMINDERS],reminderPreferences:{},notes:SAMPLE_NOTE}})}
 export default function BirthdayPatro(){
- const [user,setUser]=useState<User|null>(null),[loaded,setLoaded]=useState(false),[verified,setVerified]=useState(false),[accountOpen,setAccountOpen]=useState(false),[accountError,setAccountError]=useState(''),[accountMethodsOpen,setAccountMethodsOpen]=useState(false),[tab,setTab]=useState(()=>{try{const t=sessionStorage.getItem('bp-active-tab');return tabs.some(x=>x.name===t)?t!: 'Calendar'}catch{return 'Calendar'}}),[authToast,setAuthToast]=useState('');
+ const [user,setUser]=useState<User|null>(null),[loaded,setLoaded]=useState(false),[verified,setVerified]=useState(false),[accountOpen,setAccountOpen]=useState(false),[accountError,setAccountError]=useState(''),[accountMethodsOpen,setAccountMethodsOpen]=useState(false),[tab,setTab]=useState(()=>{try{const t=new URLSearchParams(location.search).get('tab')||sessionStorage.getItem('bp-active-tab');return tabs.some(x=>x.name===t)?t!: 'Calendar'}catch{return 'Calendar'}}),[authToast,setAuthToast]=useState('');
+ const [pendingDeletion,setPendingDeletion]=useState<DeletionRequest|null>(null);
+ useEffect(()=>{let active=true;setPendingDeletion(null);if(user)void deletionRequest(user).then(s=>{if(active)setPendingDeletion(s.request)}).catch(()=>{});return()=>{active=false}},[user]);
  const previousUser=useRef<string|null|undefined>(undefined);
- useEffect(()=>{try{sessionStorage.setItem('bp-active-tab',tab)}catch{}},[tab]);
+ useEffect(()=>{try{sessionStorage.setItem('bp-active-tab',tab);const url=new URL(location.href);if(url.searchParams.has('tab')){url.searchParams.delete('tab');history.replaceState(history.state,'',url)}}catch{}},[tab]);
  useEffect(()=>{if(!authToast)return;const timer=setTimeout(()=>setAuthToast(''),3500);return()=>clearTimeout(timer)},[authToast]);
  useEffect(()=>{let active=true;void finishGoogleRedirect().catch(e=>{if(active){setAccountError(authMessage(e));setAccountMethodsOpen(false);setAccountOpen(true)}});return()=>{active=false}},[]);
  useEffect(()=>onAuthStateChanged(auth,u=>{const next=u?.uid??null;if(previousUser.current!==undefined&&previousUser.current!==next){if(!next||u?.emailVerified)setAuthToast(next?'Signed in successfully':'Signed out');if(!next)setAccountOpen(false)}previousUser.current=next;setUser(u);setVerified(!!u?.emailVerified);setLoaded(true)}),[]);
  async function refresh(){const u=auth.currentUser;if(u){await u.reload();await u.getIdToken(true);setVerified(u.emailVerified)}}
  if(!loaded)return <div className="account-loading" role="status">Loading Birthday Patro…</div>;
- return <><PatroWorkspace key={user?.uid||'guest'} user={user} verified={verified} tab={tab} setTab={setTab} onSignOut={()=>signOut(auth)} onAccount={()=>{setAccountError('');setAccountMethodsOpen(false);setAccountOpen(true)}} onAccountMethods={()=>{setAccountError('');setAccountMethodsOpen(true);setAccountOpen(true)}}/>{accountOpen&&<AccountDialog user={user} verified={verified} refresh={refresh} initialError={accountError} initialMethods={accountMethodsOpen} onClose={()=>setAccountOpen(false)}/>} {authToast&&<div className="save-toast auth-state-toast" role="status"><Check size={18}/>{authToast}</div>}</>;
+ return <>{pendingDeletion&&<div className="deletion-status-banner" role="status">Account deletion scheduled. <a href="/delete-account">Manage request</a></div>}<PatroWorkspace key={user?.uid||'guest'} user={user} verified={verified} tab={tab} setTab={setTab} onSignOut={()=>signOut(auth)} onAccount={()=>{setAccountError('');setAccountMethodsOpen(false);setAccountOpen(true)}} onAccountMethods={()=>{setAccountError('');setAccountMethodsOpen(true);setAccountOpen(true)}}/>{accountOpen&&<AccountDialog user={user} verified={verified} refresh={refresh} initialError={accountError} initialMethods={accountMethodsOpen} onClose={()=>setAccountOpen(false)}/>} {authToast&&<div className="save-toast auth-state-toast" role="status"><Check size={18}/>{authToast}</div>}</>;
 }
 function PatroWorkspace({user,verified,onAccount,onAccountMethods,tab,setTab,onSignOut}:{user:User|null;verified:boolean;onAccount:()=>void;onAccountMethods:()=>void;tab:string;setTab:(t:string)=>void;onSignOut:()=>Promise<void>}){
  const cloud=useCloudEvents(user&&verified?user.uid:undefined);

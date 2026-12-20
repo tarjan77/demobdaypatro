@@ -1,6 +1,7 @@
 ---
 import { CalendarHeart, ArrowUpRight, Menu } from 'lucide-react';
 import '../styles/site.css';
+import {SiteAccountNav,SiteSignInLink} from '../components/SiteAccount';
 const {title='Birthday Patro — Birthday reminders in BS and AD',description='Remember birthdays, anniversaries and special occasions in Bikram Sambat and Gregorian calendars.',privatePage=false,compact=false}=Astro.props;
 const path=Astro.url.pathname.replace(/\/$/,'')||'/';
 const production=import.meta.env.VERCEL_ENV==='production';
@@ -23,16 +24,16 @@ const items=[['About','/about'],['Features','/features'],['Help','/help']];
 <div class="site-container site-nav">
 <a class="site-brand" href="/" aria-label="Birthday Patro home"><span class="site-logo"><CalendarHeart size={25}/></span><span><b>Birthday</b> Patro<small>YOUR SPECIAL DAYS</small></span></a>
 {!compact&&<nav class="site-links" aria-label="Main navigation">{items.map(([label,url])=><a href={url} aria-current={path===url?'page':undefined}>{label}</a>)}</nav>}
-<div class="site-nav-actions"><a class="site-signin" href="/login">Sign in</a><a class="site-button site-button-small" href="/app">Open calendar <ArrowUpRight size={15}/></a></div>
-{!compact&&<details class="site-mobile-menu"><summary aria-label="Open navigation"><Menu size={23}/></summary><nav aria-label="Mobile navigation">{items.map(([label,url])=><a href={url}>{label}</a>)}<a href="/login">Sign in</a><a href="/app">Open calendar</a></nav></details>}
+<SiteAccountNav client:load/>
+{!compact&&<details class="site-mobile-menu"><summary aria-label="Open navigation"><Menu size={23}/></summary><nav aria-label="Mobile navigation">{items.map(([label,url])=><a href={url}>{label}</a>)}<SiteSignInLink client:load/><a href="/app?tab=Calendar">Open calendar</a></nav></details>}
 </div>
 </header>
 <main id="main"><slot/></main>
 <footer class="site-footer"><div class="site-container">
 <div class="footer-grid">
 <div><a class="site-brand" href="/"><span class="site-logo"><CalendarHeart size={23}/></span><span><b>Birthday</b> Patro</span></a><p>Remember the days that matter,<br/>in the calendar that matters to them.</p></div>
-<div><h3>Product</h3><a href="/app">Calendar</a><a href="/features">Features</a><a href="/help">Help & FAQ</a></div>
-<div><h3>Birthday Patro</h3><a href="/about">Our story</a><a href="/contact">Contact</a><a href="/login">Sign in</a></div>
+<div><h3>Product</h3><a href="/app?tab=Calendar">Calendar</a><a href="/features">Features</a><a href="/help">Help & FAQ</a></div>
+<div><h3>Birthday Patro</h3><a href="/about">Our story</a><a href="/contact">Contact</a><SiteSignInLink client:load/></div>
 <div><h3>Legal & privacy</h3><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a><a href="/delete-account">Account deletion</a></div>
 </div>
 <div class="footer-bottom"><span>© {new Date().getFullYear()} Birthday Patro</span><a href="mailto:info@birthdaypatro.com">info@birthdaypatro.com</a></div>
