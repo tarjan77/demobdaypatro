@@ -23,6 +23,8 @@ export function parts(d:Date,c:Calendar){if(c==='AD')return {y:d.getFullYear(),m
 export function fromParts(y:number,m:number,d:number,c:Calendar){if(c==='AD')return civil(y,m,d);const r=Number.isInteger(y)?lookup(y):undefined;if(!r||!Number.isInteger(m)||m<0||m>11||!Number.isInteger(d)||d<1||d>r.lengths[m])throw new RangeError('Invalid BS date');const a=new Date((r.start+r.offsets[m]+d-1)*DAY_MS);return civil(a.getUTCFullYear(),a.getUTCMonth(),a.getUTCDate());}
 export function validDate(y:number,m:number,d:number,c:Calendar){try{if(!supportedYear(y,c)||!Number.isInteger(m)||m<0||m>11||!Number.isInteger(d)||d<1||d>32)return null;const a=fromParts(y,m,d,c),p=parts(a,c);return p.y===y&&p.m===m&&p.d===d?a:null;}catch{return null;}}
 export function format(d:Date,c:Calendar,year=true){const p=parts(d,c);return `${p.d} ${months[c][p.m]}${year?', '+p.y:''}`;}
+// Only Gregorian secondary months are abbreviated on mobile.
+export function compactSecondaryDate(d:Date,primary:Calendar){const c=other(primary),p=parts(d,c),month=months[c][p.m];return `${p.d} ${c==='AD'?month.slice(0,3):month} ${p.y}`;}
 export function monthStart(d:Date,c:Calendar,offset=0){const p=parts(d,c),n=p.y*12+p.m+offset;return fromParts(Math.floor(n/12),((n%12)+12)%12,1,c);}
 export function gridDates(d:Date,c:Calendar){const p=parts(d,c),start=monthStart(d,c),next=addDays(start,daysInMonth(p.y,p.m,c)),first=addDays(start,-start.getDay());const out:Date[]=[];for(let x=first; x<next||out.length%7!==0;x=addDays(x,1))out.push(x);return out;}
 export type EventType='Birthday'|'Anniversary'|'Other';

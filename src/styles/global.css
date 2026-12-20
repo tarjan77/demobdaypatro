@@ -709,8 +709,9 @@ html[data-theme=dark] .markers .anniversary,html[data-theme=dark] .annual-marker
  .calendar-toolbar>.segment:first-child{grid-column:1;grid-row:1}
  .calendar-toolbar>.view-toggle{display:flex;grid-column:3;grid-row:1}
  .today-compact{grid-column:2;grid-row:1;justify-self:stretch;justify-items:center;text-align:center;padding:2px 0;gap:2px;min-width:0;white-space:nowrap}
- .today-compact strong{font-size:clamp(10px,2.7vw,13px)}
- .today-compact small{font-size:clamp(9px,2.4vw,11px)}
+ .today-label{display:none}
+ .today-compact strong{font-size:clamp(11px,3.4vw,14px)}
+ .today-compact small{font-size:clamp(10px,3vw,12px)}
  .today-date-long{display:none}
  .today-date-short,.today-weekday-short{display:inline}
  .today-weekday-long{display:none}
@@ -719,7 +720,6 @@ html[data-theme=dark] .markers .anniversary,html[data-theme=dark] .annual-marker
 }
 @media(max-width:370px){
  .calendar-toolbar{gap:4px}
- .today-label{display:none}
  .calendar-toolbar .segment.sliding-segment button{min-width:27px;padding-inline:4px;font-size:10px}
  .calendar-toolbar .segment.sliding-segment.view-toggle button{min-width:38px}
 }
