@@ -10,6 +10,7 @@ function GoogleLogo(){return <svg width="19" height="19" viewBox="0 0 48 48" ari
 export default function AuthPage({mode}:{mode:Mode}){
  const [user,setUser]=useState<User|null>(null),[ready,setReady]=useState(false),[verified,setVerified]=useState(false),[name,setName]=useState(''),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[visible,setVisible]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('');
  const [resetSent,setResetSent]=useState(false),[resendAt,setResendAt]=useState(0),[now,setNow]=useState(Date.now),[sentEmail,setSentEmail]=useState('');
+ const [errorAttempt,setErrorAttempt]=useState(0);
  const feedback=useRef<HTMLDivElement>(null);
  useEffect(()=>{if(error||message)feedback.current?.scrollIntoView({block:'nearest'})},[error,message]);
  useEffect(()=>{if(!resetSent)return;const timer=window.setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(timer)},[resetSent]);
@@ -24,13 +25,13 @@ export default function AuthPage({mode}:{mode:Mode}){
    }).catch(e=>{if(active)setError(authMessage(e))}).finally(()=>{redirectReady=true;readyIfComplete()});
    return()=>{active=false;unsubscribe()};
  },[reset]);
- async function run(action:()=>Promise<void>){if(busy||!ready)return;setBusy(true);setError('');setMessage('');try{await action()}catch(e){setError(authMessage(e))}finally{setBusy(false)}}
+ async function run(action:()=>Promise<void>){if(busy||!ready)return;setBusy(true);setErrorAttempt(n=>n+1);setError('');setMessage('');try{await action()}catch(e){setError(authMessage(e))}finally{setBusy(false)}}
  const openApp=()=>window.location.assign('/app');
  async function google(){await continueWithGoogle();if(auth.currentUser?.emailVerified)openApp()}
  async function submit(){if(reset){if(email.trim().toLowerCase()===sentEmail&&Date.now()<resendAt){setResetSent(true);return}try{await sendPasswordResetEmail(auth,email.trim())}catch(e){if((e as {code?:string})?.code!=='auth/user-not-found')throw e}setSentEmail(email.trim().toLowerCase());setResetSent(true);setNow(Date.now());setResendAt(Date.now()+60000);return}
  if(signup){if(!name.trim()){setError('Enter your name.');return}const result=await createUserWithEmailAndPassword(auth,email.trim(),password);setPassword('');await updateProfile(result.user,{displayName:name.trim()});await sendEmailVerification(result.user);setMessage('Verification email sent.');return}
  const result=await signInWithEmailAndPassword(auth,email.trim(),password);setPassword('');if(result.user.emailVerified)openApp()}
- const notices=<>{error&&<div ref={feedback} className="auth-alert" role="alert"><AlertCircle size={17} aria-hidden="true"/><span>{error}</span></div>}{message&&<div ref={feedback} className="auth-success" role="status">{message}</div>}</>;
+ const notices=<>{error&&<div key={errorAttempt} ref={feedback} className="auth-alert" role="alert"><AlertCircle size={16} aria-hidden="true"/><span>{error}</span></div>}{message&&<div ref={feedback} className="auth-success" role="status">{message}</div>}</>;
  return <section className="auth-card" aria-label={signup?'Create account':reset?'Reset password':'Sign in'}>
  {user&&!reset?<><h2>{verified?'Welcome back':'Check your email'}</h2><p>{verified?'You’re signed in as '+(user.email||user.displayName)+'.':'We need to verify '+user.email+' before you can save to the cloud.'}</p>{verified?<a className="site-button" href="/app">Open your calendar <ArrowRight size={17}/></a>:<><MailCheck size={40} color="#37734f"/><button disabled={busy} className="site-button" onClick={()=>void run(async()=>{await user.reload();await user.getIdToken(true);setVerified(user.emailVerified);if(user.emailVerified)openApp();else setMessage('Your email is not verified yet. Check the link in your inbox.')})}>I’ve verified my email</button><button disabled={busy} className="auth-secondary" onClick={()=>void run(async()=>{await sendEmailVerification(user);setMessage('Verification email sent.')})}>Resend verification email</button></>}<button disabled={busy} className="auth-secondary" onClick={()=>void run(async()=>{await signOut(auth);setPassword('')})}>Sign out</button>{notices}</>:reset&&resetSent?<div className="auth-recovery" role="region" aria-label="Password recovery">
  <span className="auth-recovery-icon"><MailCheck size={30}/></span><h2>Check your email</h2><p>Look for password recovery instructions in your inbox.</p><strong>{email.trim()}</strong><p>Didn't receive an email? Check your spam folder or confirm your email address.</p>

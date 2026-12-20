@@ -36,16 +36,17 @@ export default function AccountDialog({user,verified,refresh,onClose,initialErro
   const methodsView=initialMethods,[methods,setMethods]=useState(()=>user?signInMethods(user):null),[editingPassword,setEditingPassword]=useState(false),[currentPassword,setCurrentPassword]=useState(''),[newPassword,setNewPassword]=useState(''),[confirmation,setConfirmation]=useState(''),[methodEmailSent,setMethodEmailSent]=useState(false);
   useEffect(()=>{if(!methodsView||!user)return;let active=true;void user.reload().then(()=>{if(active)setMethods(signInMethods(user))}).catch(()=>{});return()=>{active=false}},[methodsView,user]);
   function clearPasswordForm(){setEditingPassword(false);setCurrentPassword('');setNewPassword('');setConfirmation('');setVisible(false)}
-  const feedback=useRef<HTMLDivElement>(null);
+  const [errorAttempt,setErrorAttempt]=useState(0);
+ const feedback=useRef<HTMLDivElement>(null);
   useEffect(()=>{if(error||message)feedback.current?.scrollIntoView({block:'nearest'})},[error,message]);
   useEffect(()=>{if(!resetSent)return;const timer=window.setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(timer)},[resetSent]);
   const remaining=Math.max(0,Math.ceil((resendAt-now)/1000));
   async function resetPassword(){if(email.trim().toLowerCase()===sentEmail&&Date.now()<resendAt){setResetSent(true);return}try{await sendPasswordResetEmail(auth,email.trim())}catch(e){if((e as {code?:string})?.code!=='auth/user-not-found')throw e}setSentEmail(email.trim().toLowerCase());setResetSent(true);setNow(Date.now());setResendAt(Date.now()+60000)}
   const dialog=useRef<HTMLElement>(null);
   useEffect(()=>{const prev=document.activeElement as HTMLElement;dialog.current?.focus();return()=>prev?.focus()},[]);
-  async function run(action:()=>Promise<unknown>){if(busy)return;setBusy(true);setError('');setMessage('');try{await action()}catch(e){setError(authMessage(e))}finally{setBusy(false)}}
+  async function run(action:()=>Promise<unknown>){if(busy)return;setBusy(true);setErrorAttempt(n=>n+1);setError('');setMessage('');try{await action()}catch(e){setError(authMessage(e))}finally{setBusy(false)}}
   function switchMode(m:typeof mode){setMode(m);setResetSent(false);setError('');setMessage('');setPassword('')}
-  const notices=<div ref={feedback} className="account-feedback">{error&&<p className="error" role="alert"><AlertCircle size={17} aria-hidden="true"/><span>{error}</span></p>}{message&&<p role="status" className="account-message"><Mail size={16}/>{message}</p>}</div>;
+  const notices=<div ref={feedback} className="account-feedback">{error&&<p key={errorAttempt} className="error" role="alert"><AlertCircle size={16} aria-hidden="true"/><span>{error}</span></p>}{message&&<p role="status" className="account-message"><Mail size={16}/>{message}</p>}</div>;
   return <div className="overlay account-overlay" onClick={()=>!busy&&onClose()}>
     <section className="card account-dialog" role="dialog" aria-modal="true" aria-labelledby="account-title" tabIndex={-1} ref={dialog} onClick={e=>e.stopPropagation()} onKeyDown={e=>{if(e.key==='Escape'&&!busy)onClose();if(e.key==='Tab'){const els=Array.from(dialog.current?.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),a[href]')??[]);const first=els[0],last=els.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}}}>
       <header className="modal-head"><h2 id="account-title">{user?(methodsView?'Sign-in methods':'Your account'):mode==='signup'?'Create an account':mode==='reset'?(resetSent?'Check your email':'Reset password'):'Sign in'}</h2><button className="icon-button" aria-label="Close account" disabled={busy} onClick={onClose}><X size={20}/></button></header>
