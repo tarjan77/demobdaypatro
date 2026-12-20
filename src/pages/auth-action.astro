@@ -1,0 +1,7 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import EmailAction from '../components/EmailAction';
+---
+<SiteLayout title="Account security · Birthday Patro" privatePage={true} compact={true}>
+  <div class="auth-area"><div class="site-container" style="max-width:470px"><EmailAction client:only="react"/></div></div>
+</SiteLayout>

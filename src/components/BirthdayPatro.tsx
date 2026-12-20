@@ -1,5 +1,6 @@
-import AccountDialog from './AccountDialog';
+import AccountDialog,{authMessage} from './AccountDialog';
 import {auth} from '../lib/firebase';
+import {finishGoogleRedirect} from '../lib/googleAuth';
 import {onAuthStateChanged,type User} from 'firebase/auth';
 import {useCloudEvents,storeEvent,removeEvent,importCloudEvents} from '../lib/cloudEvents';
 import {prepareEventImport} from '../lib/eventPages';
@@ -26,11 +27,12 @@ function loadDefaultReminders():string[]{
 }
 function sample():EventRecord[]{return [0,3,5].map((n,i)=>{const c:Calendar=i===2?'AD':'BS',p=parts(addDays(today(),n),c);return {id:'sample'+i,name:['Mom’s birthday','Wedding anniversary','Alex’s birthday'][i],type:i===1?'Anniversary':'Birthday',calendar:c,month:p.m,day:p.d,year:'',repeat:true,reminders:[...DEFAULT_REMINDERS],reminderPreferences:{},notes:'Sample event — feel free to edit or delete.'}})}
 export default function BirthdayPatro(){
- const [user,setUser]=useState<User|null>(null),[loaded,setLoaded]=useState(false),[verified,setVerified]=useState(false),[accountOpen,setAccountOpen]=useState(false);
+ const [user,setUser]=useState<User|null>(null),[loaded,setLoaded]=useState(false),[verified,setVerified]=useState(false),[accountOpen,setAccountOpen]=useState(false),[accountError,setAccountError]=useState('');
+ useEffect(()=>{let active=true;void finishGoogleRedirect().catch(e=>{if(active){setAccountError(authMessage(e));setAccountOpen(true)}});return()=>{active=false}},[]);
  useEffect(()=>onAuthStateChanged(auth,u=>{setUser(u);setVerified(!!u?.emailVerified);setLoaded(true)}),[]);
  async function refresh(){const u=auth.currentUser;if(u){await u.reload();await u.getIdToken(true);setVerified(u.emailVerified)}}
  if(!loaded)return <div className="account-loading" role="status">Loading Birthday Patro…</div>;
- return <><PatroWorkspace key={user?.uid||'guest'} user={user} verified={verified} onAccount={()=>user?setAccountOpen(true):window.location.assign("/login")}/>{accountOpen&&<AccountDialog user={user} verified={verified} refresh={refresh} onClose={()=>setAccountOpen(false)}/>}</>;
+ return <><PatroWorkspace key={user?.uid||'guest'} user={user} verified={verified} onAccount={()=>{setAccountError('');setAccountOpen(true)}}/>{accountOpen&&<AccountDialog user={user} verified={verified} refresh={refresh} initialError={accountError} onClose={()=>setAccountOpen(false)}/>}</>;
 }
 function PatroWorkspace({user,verified,onAccount}:{user:User|null;verified:boolean;onAccount:()=>void}){
  const cloud=useCloudEvents(user&&verified?user.uid:undefined);

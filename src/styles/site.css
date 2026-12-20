@@ -8,3 +8,4 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 .auth-card>.auth-note{font-size:11px;line-height:1.55;color:#717971}.auth-note .auth-link{color:#616d63;font-weight:550}
+.auth-alert{display:flex;align-items:flex-start;gap:8px}.auth-alert svg{flex-shrink:0;margin-top:1px}.auth-recovery{display:grid;gap:16px;text-align:center}.auth-recovery-icon{display:grid;place-items:center;margin:auto;width:60px;height:60px;color:var(--sg);background:#e7efe7;border-radius:50%}.auth-recovery strong{overflow-wrap:anywhere;font-size:14px}.auth-recovery p{font-size:14px;color:var(--sm)}.auth-recovery-actions{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}.auth-recovery-actions button{border:0;background:none;font:inherit;font-size:13px;cursor:pointer}.auth-recovery-actions button:disabled{opacity:.55;cursor:default}

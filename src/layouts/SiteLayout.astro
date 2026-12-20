@@ -11,6 +11,7 @@ const items=[['About','/about'],['Features','/features'],['Help','/help']];
 <head>
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>{title}</title><meta name="description" content={description}/>
+{privatePage&&<meta name="referrer" content="no-referrer"/>}
 <meta name="robots" content={privatePage||!production?'noindex, nofollow':'index, follow'}/>
 {!privatePage&&production&&<link rel="canonical" href={new URL(path,'https://birthdaypatro.com')}/>}
 <meta property="og:title" content={title}/><meta property="og:description" content={description}/><meta property="og:type" content="website"/>
