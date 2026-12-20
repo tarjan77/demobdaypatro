@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
-import {X, UserCircle, LogOut, Mail, Eye, EyeOff, MailCheck, Lock, CheckCircle2} from 'lucide-react';
+import {X, UserCircle, LogOut, Mail, Eye, EyeOff, MailCheck, Lock, CheckCircle2, AlertCircle} from 'lucide-react';
 import {createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,sendEmailVerification,signOut,updateProfile,type User} from 'firebase/auth';
 import {auth} from '../lib/firebase';
 import {continueWithGoogle} from '../lib/googleAuth';
@@ -45,7 +45,7 @@ export default function AccountDialog({user,verified,refresh,onClose,initialErro
   useEffect(()=>{const prev=document.activeElement as HTMLElement;dialog.current?.focus();return()=>prev?.focus()},[]);
   async function run(action:()=>Promise<unknown>){if(busy)return;setBusy(true);setError('');setMessage('');try{await action()}catch(e){setError(authMessage(e))}finally{setBusy(false)}}
   function switchMode(m:typeof mode){setMode(m);setResetSent(false);setError('');setMessage('');setPassword('')}
-  const notices=<div ref={feedback} className="account-feedback">{error&&<p className="error" role="alert">{error}</p>}{message&&<p role="status" className="account-message"><Mail size={16}/>{message}</p>}</div>;
+  const notices=<div ref={feedback} className="account-feedback">{error&&<p className="error" role="alert"><AlertCircle size={17} aria-hidden="true"/><span>{error}</span></p>}{message&&<p role="status" className="account-message"><Mail size={16}/>{message}</p>}</div>;
   return <div className="overlay account-overlay" onClick={()=>!busy&&onClose()}>
     <section className="card account-dialog" role="dialog" aria-modal="true" aria-labelledby="account-title" tabIndex={-1} ref={dialog} onClick={e=>e.stopPropagation()} onKeyDown={e=>{if(e.key==='Escape'&&!busy)onClose();if(e.key==='Tab'){const els=Array.from(dialog.current?.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),a[href]')??[]);const first=els[0],last=els.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}}}>
       <header className="modal-head"><h2 id="account-title">{user?(methodsView?'Sign-in methods':'Your account'):mode==='signup'?'Create an account':mode==='reset'?(resetSent?'Check your email':'Reset password'):'Sign in'}</h2><button className="icon-button" aria-label="Close account" disabled={busy} onClick={onClose}><X size={20}/></button></header>
