@@ -1,9 +1,10 @@
 import {useEffect,useState} from 'react';
-import {CalendarHeart,Clock,LogOut,AlertCircle,LoaderCircle} from 'lucide-react';
+import {CalendarHeart,Clock,LogOut,AlertCircle} from 'lucide-react';
 import {signOut,type User} from 'firebase/auth';
 import {auth} from '../lib/firebase';
 import {deletionRequest,type DeletionRequest} from '../lib/accountDeletion';
 import '../styles/deletion.css';
+import DeletionSkeleton from './DeletionSkeleton';
 
 export function PendingDeletion({user,request,onCanceled}:{user:User;request:DeletionRequest;onCanceled:()=>void}){
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[now,setNow]=useState(Date.now);
@@ -31,6 +32,6 @@ export function PendingDeletion({user,request,onCanceled}:{user:User;request:Del
 export default function DeletionGate({user,request,phase,retry,onCanceled}:{user:User;request:DeletionRequest|null;phase:string;retry:()=>void;onCanceled:()=>void}){
  useEffect(()=>{let theme='system';try{theme=JSON.parse(localStorage.getItem('bp-theme')||'"system"')}catch{}const media=matchMedia('(prefers-color-scheme: dark)'),sync=()=>{document.documentElement.dataset.theme=theme==='dark'||(theme==='system'&&media.matches)?'dark':'light'};sync();media.addEventListener('change',sync);return()=>media.removeEventListener('change',sync)},[]);
  return <div className="deletion-gate"><a href="/" className="brand deletion-brand"><span className="logo"><CalendarHeart size={23}/></span><span>Birthday<span className="brand-light"> Patro</span></span></a>
- {phase==='ready'&&request?<PendingDeletion user={user} request={request} onCanceled={onCanceled}/>:<section className="deletion-panel" aria-live="polite">{phase==='error'?<><span className="deletion-icon"><AlertCircle size={25}/></span><h1>Unable to check account status</h1><p>Reconnect and try again to open your calendar.</p><button className="deletion-primary" onClick={retry}>Try again</button><button className="deletion-secondary" onClick={()=>void signOut(auth)}>Sign out</button></>:<><LoaderCircle className="deletion-spinner" size={30}/><h1>Checking your account…</h1></>}</section>}
+ {phase==='loading'?<DeletionSkeleton card/>:phase==='ready'&&request?<PendingDeletion user={user} request={request} onCanceled={onCanceled}/>:<section className="deletion-panel" aria-live="polite">{phase==='error'?<><span className="deletion-icon"><AlertCircle size={25}/></span><h1>Unable to check account status</h1><p>Reconnect and try again to open your calendar.</p><button className="deletion-primary" onClick={retry}>Try again</button><button className="deletion-secondary" onClick={()=>void signOut(auth)}>Sign out</button></>:<DeletionSkeleton/>}</section>}
  </div>
 }

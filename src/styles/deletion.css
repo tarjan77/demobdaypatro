@@ -6,3 +6,30 @@
 .deletion-deadline{padding:16px;background:var(--soft,#edf3ec);border-radius:13px;text-align:left;display:grid;gap:12px}.deletion-deadline strong,.deletion-deadline small{display:block}.deletion-deadline small{font-size:12px;color:var(--muted,#68766e);margin-top:5px}.deletion-progress{height:5px;background:var(--line,#dbe3da);border-radius:99px;overflow:hidden}.deletion-progress span{height:100%;display:block;background:var(--green,#48734e);border-radius:99px}
 .deletion-primary,.deletion-secondary,.deletion-danger{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;border-radius:999px;font-size:14px;font-weight:650;padding:12px 20px;cursor:pointer}.deletion-primary{background:#39734e;color:#fff;border:1px solid transparent}.deletion-secondary{background:transparent;color:var(--text,#29352d);border:1px solid var(--line,#dfe6df)}.deletion-danger{background:#a34444;color:#fff;border:1px solid transparent}.deletion-primary:hover,.deletion-danger:hover{filter:brightness(.93)}.deletion-secondary:hover{background:var(--soft,#edf3ec)}.deletion-panel button:disabled,.deletion-controls button:disabled{opacity:.6;cursor:wait}.deletion-error{display:flex;align-items:center;gap:8px;color:#ad4646!important;text-align:left}.deletion-spinner{margin:auto;color:var(--accent,#39734e);animation:deletion-spin 1s linear infinite}@keyframes deletion-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.deletion-spinner{animation:none}}@media(max-width:480px){.deletion-panel{padding:24px;gap:13px}.deletion-panel h1{font-size:23px}}
 .public-deletion-pending{display:grid;place-items:center}.public-deletion-pending .deletion-panel{border:0;box-shadow:none;padding:10px 0 24px;max-width:460px}.public-deletion-pending .deletion-panel h1{font-size:25px}.deletion-controls .deletion-icon{margin:0}.deletion-controls .deletion-danger{border-radius:999px}.deletion-loading{display:flex;align-items:center;gap:8px}.deletion-loading .deletion-spinner{margin:0}
+
+/* Reserve the real control/card footprint while account status is verified. */
+.deletion-skeleton{display:grid;width:100%;gap:10px;justify-items:start;min-width:0}
+.deletion-placeholder{display:block;background:linear-gradient(100deg,transparent 20%,#ffffff80 48%,transparent 76%),var(--line,#e7ede7);background-size:240% 100%;border-radius:7px;animation:deletion-shimmer 1.6s ease-in-out infinite}
+.deletion-placeholder-title{width:min(235px,65%);height:24px;margin-bottom:3px}
+.deletion-placeholder-line{height:13px;width:100%}.deletion-placeholder-short{width:74%}
+.deletion-placeholder-button{height:46px;width:148px;border-radius:999px;margin-top:6px}
+.deletion-skeleton-card{width:min(100%,460px);justify-items:center;gap:16px}
+.deletion-skeleton-card .deletion-placeholder-title{width:84%;height:28px}
+.deletion-skeleton-card .deletion-placeholder-icon{width:54px;height:54px;border-radius:17px}
+.deletion-skeleton-card .deletion-placeholder-short{width:76%}
+.deletion-skeleton-card .deletion-placeholder-box{height:88px;width:100%;border-radius:13px}
+.deletion-skeleton-card .deletion-placeholder-button{width:100%;margin:0}
+@keyframes deletion-shimmer{from{background-position:120% 0}to{background-position:-120% 0}}
+@media(prefers-reduced-motion:reduce){.deletion-placeholder{animation:none}}
+.deletion-dialog{width:min(calc(100% - 32px),440px);max-height:calc(100dvh - 48px);overflow:auto;box-sizing:border-box;padding:0;margin:auto;border:1px solid var(--line,var(--sl,#dfe6df));border-radius:24px;background:var(--surface,#fff);color:var(--text,#202b25);box-shadow:0 20px 70px #172a2040}
+.deletion-dialog::backdrop{background:#172a2066;backdrop-filter:blur(3px)}
+.deletion-dialog-body{position:relative;padding:32px;display:grid;gap:14px;text-align:center}
+.deletion-dialog-body .deletion-icon{margin:0 auto 3px}
+.deletion-dialog-body h2{font-size:24px;line-height:1.25;letter-spacing:-.6px;margin:0}
+.deletion-dialog-body p{font-size:14px;line-height:1.65;margin:0;color:var(--muted,var(--sm,#68766e))}
+.deletion-dialog-close{position:absolute;top:12px;right:12px;width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:50%;color:var(--muted,var(--sm,#68766e));background:transparent;cursor:pointer}
+.deletion-dialog-close:hover{background:var(--soft,#edf3ec)}
+.deletion-dialog-actions{display:grid;gap:12px;margin-top:8px}.deletion-dialog-actions .auth-form{text-align:left}
+.deletion-dialog-actions .auth-form button{width:100%}.deletion-dialog-actions button:disabled,.deletion-dialog-close:disabled{opacity:.6;cursor:wait}
+.deletion-identity-icon{background:var(--soft,#eaf3eb);color:#39734e}
+@media(max-width:480px){.deletion-dialog-body{padding:27px 22px}}
