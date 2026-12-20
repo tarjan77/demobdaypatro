@@ -678,3 +678,13 @@ html[data-theme=dark] .markers .anniversary,html[data-theme=dark] .annual-marker
 .account-settings-card,.data-backup-card{align-self:start}.notification-preference{grid-column:1/-1}.account-settings-card{scroll-margin-top:16px}
 .auth-state-toast{z-index:40}
 @media(max-width:699px){.profile-menu-anchor{min-width:66px}.profile-dropdown{right:0}.guest-copy-prompt{gap:6px}}
+
+/* Date entry and recurrence are independent selections. */
+.event-editor .recurrence-segment{flex:none}
+.event-editor .recurrence-segment button{min-width:51px;padding:6px 12px;min-height:31px;white-space:nowrap}
+.event-editor .recurrence-other::before{width:calc((100% - 4px)/3)}
+.event-editor .recurrence-other[data-active="2"]::before{transform:translateX(200%)}
+.event-editor .recurrence-other button{min-width:0;padding:6px 7px;font-size:11px}
+.editor-repeat-label{flex:1;line-height:1.35}
+.recurrence-hint{margin-top:-6px}
+@media(max-width:380px){.event-editor .recurrence-other button{padding-inline:5px;font-size:10px}}

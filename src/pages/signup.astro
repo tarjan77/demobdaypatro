@@ -6,5 +6,5 @@ const mode='signup' as 'login'|'signup'|'forgot-password';
 const title=mode==='signup'?'Create account':mode==='login'?'Sign in':'Reset password';
 ---
 <SiteLayout title={title+' · Birthday Patro'} privatePage={true} compact={true}>
-<div class="auth-area"><div class="site-container auth-grid"><div class="auth-aside"><h1>Keep your people close.</h1><p>One personal calendar for the birthdays, anniversaries and moments that matter—in BS and AD.</p><div class="auth-benefits"><span><CalendarDays size={19}/> Your events follow their original calendar.</span><span><Globe size={19}/> Remember the right moment across time zones.</span><span><Lock size={19}/> Your personal events stay in your account.</span></div></div><AuthPage client:only="react" mode={mode}/></div></div>
+<div class="auth-area"><div class="site-container auth-grid"><div class="auth-aside"><h1>Keep your people close.</h1><p>One personal calendar for the birthdays, anniversaries and moments that matter—in BS and AD.</p><div class="auth-benefits"><span><CalendarDays size={19}/> Your events follow the calendar you choose.</span><span><Globe size={19}/> Remember the right moment across time zones.</span><span><Lock size={19}/> Your personal events stay in your account.</span></div></div><AuthPage client:only="react" mode={mode}/></div></div>
 </SiteLayout>

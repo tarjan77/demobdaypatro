@@ -1,4 +1,5 @@
 import AppSelect from './AppSelect';
+import {entryDraft,recurrenceChoice,buildRecurringEvent,type RecurrenceChoice} from '../lib/eventRecurrence';
 import {type DefaultTimes,defaultTimePreferences} from '../lib/eventPages';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {Bell,Camera,Cake,Check,ChevronDown,Clock,Heart,NotebookPen,Star,SlidersHorizontal,Trash2,X,CalendarDays,Info} from 'lucide-react';
@@ -28,19 +29,20 @@ async function avatarPhoto(file:File):Promise<string>{
 
 type Props={initial:EventRecord;seedYear?:string;defaultTimes:DefaultTimes;editing:boolean;events:EventRecord[];onSave:(e:EventRecord)=>void|Promise<void>;onClose:()=>void;onDelete:()=>void|Promise<void>};
 export default function EventEditor({initial,seedYear,defaultTimes,editing,events,onSave,onClose,onDelete}:Props){
- const [draft,setDraft]=useState<EventRecord>(()=>({...initial,reminders:[...initial.reminders]}));
+ const [draft,setDraft]=useState<EventRecord>(()=>entryDraft(initial));
+ const [recurrence,setRecurrence]=useState<RecurrenceChoice>(()=>recurrenceChoice(initial));
+ const recurrenceExplicit=useRef(editing);
  const [saving,setSaving]=useState(false);
  const [advanced,setAdvanced]=useState(false),[notesOpen,setNotesOpen]=useState(!!initial.notes),[error,setError]=useState(''),[photoBusy,setPhotoBusy]=useState(false),[photoError,setPhotoError]=useState('');
  const overlay=useRef<HTMLDivElement>(null),dialog=useRef<HTMLElement>(null),photoInput=useRef<HTMLInputElement>(null),swipeStart=useRef<number|null>(null);
  const [scheduleOpen,setScheduleOpen]=useState(false),[timePicker,setTimePicker]=useState<string|null>(null);
  const [yearOpen,setYearOpen]=useState(false);
- const [calendarChanged,setCalendarChanged]=useState(false);
  const [confirmation,setConfirmation]=useState<{kind:'discard'|'delete'}|{kind:'duplicate';event:EventRecord}|null>(null);
  const confirmCancel=useRef<HTMLButtonElement>(null),confirmPrevious=useRef<HTMLElement|null>(null);
  const yearArea=useRef<HTMLDivElement>(null);
  const dateHistory=useRef<Partial<Record<Calendar,Pick<EventRecord,'day'|'month'|'year'>>>>({});
- const [help,setHelp]=useState(false),[helpBelow,setHelpBelow]=useState(false),[fieldError,setFieldError]=useState('');
- const helpArea=useRef<HTMLDivElement>(null),editorBody=useRef<HTMLDivElement>(null);
+ const [fieldError,setFieldError]=useState('');
+ const editorBody=useRef<HTMLDivElement>(null);
  const now=today();
  const bounds=useMemo(()=>recurringMonthBounds(draft.month,draft.calendar),[draft.month,draft.calendar]);
  const yearValid=!!draft.year&&/^\d+$/.test(draft.year)&&supportedYear(Number(draft.year),draft.calendar);
@@ -51,55 +53,54 @@ export default function EventEditor({initial,seedYear,defaultTimes,editing,event
 
  const dateValid=!!maxDay&&Number.isInteger(draft.day)&&draft.day>=1&&draft.day<=maxDay&&(!draft.year||!!validDate(Number(draft.year),draft.month,draft.day,draft.calendar));
  const original=draft.year&&dateValid?referenceDate(draft,now):null;
+ const repeating=recurrence!=='never',crossCalendar=repeating&&recurrence!==draft.calendar,yearRequired=!repeating||crossCalendar;
+ const resolved=buildRecurringEvent(draft,recurrence);
+ const eventForReminder=resolved??draft;
  const futureBirth=isFutureBirthDate(draft);
- const next=dateValid&&draft.repeat?nextCelebration(draft):null;
- const convertedDate=draft.repeat?next:original,converted=convertedDate?safeFormat(convertedDate,other(draft.calendar)):null,age=milestone(draft,next);
- const scheduleDate=dateValid?nextCelebration(draft):null;
- const allJobs=scheduleDate?reminderJobs(draft,scheduleDate,false):[];
- const schedule=scheduleDate?reminderJobs(draft,scheduleDate):[];
+ const next=resolved&&repeating?nextCelebration(resolved):null;
+ const convertedDate=original??(!draft.year&&!crossCalendar&&repeating?next:null),converted=convertedDate?safeFormat(convertedDate,other(draft.calendar)):null,age=resolved?milestone(resolved,next):null;
+ const scheduleDate=resolved?nextCelebration(resolved):null;
+ const allJobs=scheduleDate?reminderJobs(eventForReminder,scheduleDate,false):[];
+ const schedule=scheduleDate?reminderJobs(eventForReminder,scheduleDate):[];
  const hasOnDay=draft.reminders.includes(ON_DAY);
  const onDayJob=allJobs.find(j=>j.label===ON_DAY);
- const onDay=reminderPreference(draft,ON_DAY),dayTitle=reminderLabel(draft,ON_DAY);
+ const onDay=reminderPreference(eventForReminder,ON_DAY),dayTitle=reminderLabel(draft,ON_DAY);
  const shortZone=(z:string)=>z==='local'?'Local time':zoneLabel(z);
- const dayHint=onDay.time==='00:00'&&resolveZone(onDay.zone)===resolveZone(celebrationZone(draft))?`At midnight${onDay.zone==='Asia/Kathmandu'?' in Nepal':onDay.zone==='local'?'':' ('+shortZone(onDay.zone)+')'}, when the special day begins.`:`On the date of the ${draft.type==='Birthday'?'birthday':draft.type==='Anniversary'?'anniversary':'event'}.`;
+ const dayHint=onDay.time==='00:00'&&resolveZone(onDay.zone)===resolveZone(celebrationZone(eventForReminder))?`At midnight${onDay.zone==='Asia/Kathmandu'?' in Nepal':onDay.zone==='local'?'':' ('+shortZone(onDay.zone)+')'}, when the special day begins.`:`On the date of the ${draft.type==='Birthday'?'birthday':draft.type==='Anniversary'?'anniversary':'event'}.`;
  const zones=useMemo(availableZones,[]);
  const selectedReminders=[ON_DAY,...ADDITIONAL_REMINDER_OPTIONS].filter(r=>draft.reminders.includes(r));
- const additional=selectedReminders.filter(r=>r!==ON_DAY).map(r=>reminderPreference(draft,r));const commonAdditional=additional[0]??{time:defaultTimes.additional,zone:'local'};const advanceCustom=additional.some(r=>r.time!==commonAdditional.time||r.zone!==commonAdditional.zone);
- function inlineTime(label:string){const job=allJobs.find(j=>j.label===label);if(!job)return null;const target=resolveZone(job.zone)===resolveZone('local')?celebrationZone(draft):'local';if(resolveZone(job.zone)===resolveZone(target))return null;return <small className="inline-reminder-time">{reminderDate(job.instant,target)} · {reminderClock(job.instant,target)} {target==='local'?'local':shortZone(target)} ({dateRelation(job.instant,job.zone,target).toLowerCase()})</small>}
- const canMiss=draft.repeat&&dateValid&&draft.day>bounds.min&&draft.day<=bounds.max;
- const yearHint=!draft.repeat?'Enter a year for this one-time event.':draft.type==='Birthday'?'Add the birth year to see their age on upcoming birthdays.':draft.type==='Anniversary'?'Add the original year to track anniversary milestones.':'The year is optional for events that repeat annually.';
- const eventLabel=draft.type==='Birthday'?'birthday':draft.type==='Anniversary'?'anniversary':'event';
- const repeatHelp=draft.repeat?`This ${eventLabel} repeats on the same day and month in ${draft.calendar} each year. Its date in ${other(draft.calendar)} may change. ${yearHint} Turn off repeat to save it for a specific year only.`:`This ${eventLabel} occurs only on the date and year you enter, in ${draft.calendar}. Turn on repeat to celebrate it every year.`;
- useEffect(()=>{if(!help)return;const outside=(e:PointerEvent)=>{if(dialog.current?.contains(e.target as Node)&&!helpArea.current?.contains(e.target as Node))setHelp(false)};document.addEventListener('pointerdown',outside);return()=>document.removeEventListener('pointerdown',outside)},[help]);
+ const additional=selectedReminders.filter(r=>r!==ON_DAY).map(r=>reminderPreference(eventForReminder,r));const commonAdditional=additional[0]??{time:defaultTimes.additional,zone:'local'};const advanceCustom=additional.some(r=>r.time!==commonAdditional.time||r.zone!==commonAdditional.zone);
+ function inlineTime(label:string){const job=allJobs.find(j=>j.label===label);if(!job)return null;const target=resolveZone(job.zone)===resolveZone('local')?celebrationZone(eventForReminder):'local';if(resolveZone(job.zone)===resolveZone(target))return null;return <small className="inline-reminder-time">{reminderDate(job.instant,target)} · {reminderClock(job.instant,target)} {target==='local'?'local':shortZone(target)} ({dateRelation(job.instant,job.zone,target).toLowerCase()})</small>}
+ const recurrenceBounds=resolved?recurringMonthBounds(resolved.month,resolved.calendar):null;
+ const canMiss=!!(resolved&&repeating&&recurrenceBounds&&resolved.day>recurrenceBounds.min&&resolved.day<=recurrenceBounds.max);
+ const yearHint=crossCalendar?(draft.year?'Year required for accurate calendar conversion.':'Enter the year to calculate the corresponding '+recurrence+' date.'):!repeating?'Enter a year for this one-time event.':draft.type==='Birthday'?'Add the birth year to see their age on upcoming birthdays.':draft.type==='Anniversary'?'Add the original year to track anniversary milestones.':'The year is optional for events that repeat annually.';
  useEffect(()=>{if(!yearOpen)return;const outside=(e:Event)=>{if(!yearArea.current?.contains(e.target as Node))setYearOpen(false)};document.addEventListener('pointerdown',outside);document.addEventListener('focusin',outside);return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('focusin',outside)}},[yearOpen]);
- function toggleHelp(){const rect=helpArea.current?.getBoundingClientRect(),body=editorBody.current?.getBoundingClientRect();setHelpBelow(!!rect&&!!body&&rect.top-body.top<175&&body.bottom-rect.bottom>rect.top-body.top);setHelp(v=>!v)}
-
- const dirty=JSON.stringify(draft)!==JSON.stringify(initial);
+ const dirty=JSON.stringify(draft)!==JSON.stringify(entryDraft(initial))||recurrence!==recurrenceChoice(initial);
  function openConfirmation(value:NonNullable<typeof confirmation>){confirmPrevious.current=document.activeElement as HTMLElement;setConfirmation(value)}
  function cancelConfirmation(){setConfirmation(null);requestAnimationFrame(()=>confirmPrevious.current?.focus())}
  useEffect(()=>{if(confirmation)confirmCancel.current?.focus()},[confirmation]);
- const dismiss=()=>{if(saving)return;if(confirmation){cancelConfirmation();return}if(help){setHelp(false);return}if(timePicker){setTimePicker(null);return}if(yearOpen){setYearOpen(false);return}if(!dirty&&!photoBusy)onClose();else openConfirmation({kind:'discard'})};
+ const dismiss=()=>{if(saving)return;if(confirmation){cancelConfirmation();return}if(timePicker){setTimePicker(null);return}if(yearOpen){setYearOpen(false);return}if(!dirty&&!photoBusy)onClose();else openConfirmation({kind:'discard'})};
  const dismissRef=useRef(dismiss);dismissRef.current=dismiss;
  useEffect(()=>{const previous=document.activeElement as HTMLElement|null;const oldOverflow=document.body.style.overflow;document.body.style.overflow='hidden';dialog.current?.focus();
  const keydown=(e:KeyboardEvent)=>{if(e.key==='Escape'){e.preventDefault();dismissRef.current();return}if(e.key!=='Tab')return;
  const items=Array.from(dialog.current?.querySelectorAll<HTMLElement>('button:not(:disabled), input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]')??[]).filter(el=>el.getClientRects().length>0&&el.tabIndex>=0&&!el.closest('[inert]'));const first=items[0],last=items[items.length-1];if(!first)return;if(e.shiftKey&&(document.activeElement===first||document.activeElement===dialog.current)){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}};
  const viewport=window.visualViewport;const adjust=()=>{if(!overlay.current)return;if(window.matchMedia('(max-width:699px)').matches&&viewport){overlay.current.style.height=viewport.height+'px';overlay.current.style.top=viewport.offsetTop+'px';overlay.current.style.bottom='auto'}else{overlay.current.style.height='';overlay.current.style.top='';overlay.current.style.bottom=''}};adjust();viewport?.addEventListener('resize',adjust);viewport?.addEventListener('scroll',adjust);window.addEventListener('resize',adjust);document.addEventListener('keydown',keydown);return()=>{document.body.style.overflow=oldOverflow;document.removeEventListener('keydown',keydown);viewport?.removeEventListener('resize',adjust);viewport?.removeEventListener('scroll',adjust);window.removeEventListener('resize',adjust);previous?.focus()}},[]);
  function patch(update:Partial<EventRecord>){setDraft(d=>({...d,...update}));setError('');setFieldError('')}
- function patchDate(update:Partial<Pick<EventRecord,'day'|'month'|'year'>>){dateHistory.current={};setCalendarChanged(false);patch(update)}
+ function patchDate(update:Partial<Pick<EventRecord,'day'|'month'|'year'>>){dateHistory.current={};patch(update)}
  function toggleReminder(label:string){patch({reminders:draft.reminders.includes(label)?draft.reminders.filter(r=>r!==label):[...draft.reminders,label]})}
- function changePreference(label:string,field:'time'|'zone',value:string){if(!value)return;const def=defaultReminder(draft,label),pref={...draft.reminderPreferences?.[label]};if(value===def[field])delete pref[field];else pref[field]=value;patch({reminderPreferences:{...draft.reminderPreferences,[label]:pref}})}
+ function changePreference(label:string,field:'time'|'zone',value:string){if(!value)return;const def=defaultReminder(eventForReminder,label),pref={...draft.reminderPreferences?.[label]};if(value===def[field])delete pref[field];else pref[field]=value;patch({reminderPreferences:{...draft.reminderPreferences,[label]:pref}})}
  function changeClockPart(label:string,time:string,part:'hour'|'minute'|'period',value:string){
   const [h,m]=time.split(':').map(Number);const hour=part==='hour'?Number(value)%12+(h>=12?12:0):part==='period'?h%12+(value==='PM'?12:0):h;
   const minute=part==='minute'?Number(value):m;changePreference(label,'time',`${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}`);
  }
- function chooseType(type:EventType){if(type!==draft.type){setHelp(false);const oldDefault=defaultTimePreferences(draft.type,defaultTimes)[ON_DAY].time;const nextPref=!editing&&reminderPreference(draft,ON_DAY).time===oldDefault?{reminderPreferences:{...draft.reminderPreferences,[ON_DAY]:{...draft.reminderPreferences?.[ON_DAY],time:defaultTimePreferences(type,defaultTimes)[ON_DAY].time}}}:{};patch({type,...nextPref,repeat:type!=='Other',...(type==='Other'&&!draft.year&&seedYear&&draft.calendar===initial.calendar?{year:seedYear}:{})})}}
+ function chooseRepeat(choice:RecurrenceChoice){recurrenceExplicit.current=true;setRecurrence(choice);patch({repeat:choice!=='never',...(choice==='never'&&!draft.year&&seedYear&&draft.calendar===initial.calendar?{year:seedYear}:{})})}
+ function chooseType(type:EventType){if(type!==draft.type){const oldDefault=defaultTimePreferences(draft.type,defaultTimes)[ON_DAY].time;const nextPref=!editing&&reminderPreference(eventForReminder,ON_DAY).time===oldDefault?{reminderPreferences:{...draft.reminderPreferences,[ON_DAY]:{...draft.reminderPreferences?.[ON_DAY],time:defaultTimePreferences(type,defaultTimes)[ON_DAY].time}}}:{};const choice=type==='Other'?'never':recurrence==='never'?draft.calendar:recurrence;setRecurrence(choice);patch({type,...nextPref,repeat:choice!=='never',...(choice==='never'&&!draft.year&&seedYear&&draft.calendar===initial.calendar?{year:seedYear}:{})})}}
  function changeCalendar(calendar:Calendar){
   if(calendar===draft.calendar)return;
   setYearOpen(false);
   dateHistory.current[draft.calendar]={day:draft.day,month:draft.month,year:draft.year};
-  const saved=dateHistory.current[calendar];if(saved){patch({calendar,...saved});setCalendarChanged(true);return}
-  const converted=dateValid?convertEventDate(draft,calendar):null;
-  if(converted){patch({calendar,...converted});setCalendarChanged(true);return}
+  const converted=dateHistory.current[calendar]??(dateValid?convertEventDate(draft,calendar):null);
+  if(converted){if(!recurrenceExplicit.current&&recurrence!=='never')setRecurrence(calendar);patch({calendar,...converted,...(editing||recurrenceExplicit.current?{celebrationZone:celebrationZone(eventForReminder)}:{})});return}
   setError('Enter a valid date before switching calendars.');
  }
  function invalid(field:string,message:string){setFieldError(field);setError(message);const control=dialog.current?.querySelector<HTMLElement>(`[name="${field}"]`);if(field.startsWith('reminder-'))setAdvanced(true);requestAnimationFrame(()=>{const el=control??dialog.current?.querySelector<HTMLElement>(`[name="${field}"]`);el?.focus({preventScroll:true});el?.scrollIntoView({block:'nearest',behavior:'smooth'})})}
@@ -107,11 +108,12 @@ export default function EventEditor({initial,seedYear,defaultTimes,editing,event
  function submit(e:React.FormEvent){e.preventDefault();if(saving)return;
   const name=draft.name.trim();if(!name){invalid('name','Enter a name for this event.');return}
   if(draft.year&&!yearValid){invalid('year',draft.calendar==='BS'?`Enter a supported BS year (${BS_FIRST_YEAR}–${BS_LAST_YEAR}).`:'Enter a valid AD year.');return}
-  if(!draft.repeat&&!draft.year){invalid('year','Enter the year for a one-time event.');return}
+  if(yearRequired&&!draft.year){invalid('year',crossCalendar?'Enter the year to calculate the corresponding '+recurrence+' date.':'Enter the year for a one-time event.');return}
   if(futureBirth){invalid('year','Date of birth cannot be in the future.');return}
   if(!dateValid){invalid('day',maxDay?`Enter a day between 1 and ${maxDay}.`:'Enter a valid date in the selected calendar.');return}
-  for(const label of selectedReminders){if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(reminderPreference(draft,label).time)){invalid('reminder-'+label,'Choose a valid reminder time.');return}}
-  const event={...draft,name};if(events.some(other=>similarEvent(event,other,now))){openConfirmation({kind:'duplicate',event});return}
+  for(const label of selectedReminders){if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(reminderPreference(eventForReminder,label).time)){invalid('reminder-'+label,'Choose a valid reminder time.');return}}
+  if(!resolved){invalid('year','This date cannot be converted to the selected recurrence calendar. Choose a supported date.');return}
+  const event={...resolved,name};if(events.some(other=>similarEvent(event,other,now))){openConfirmation({kind:'duplicate',event});return}
   void persist(()=>onSave(event));
  }
  async function pickPhoto(file:File|undefined){if(!file)return;setPhotoBusy(true);setPhotoError('');try{patch({photo:await avatarPhoto(file)})}catch(e){setPhotoError(e instanceof Error?e.message:'Could not load photo.')}finally{setPhotoBusy(false)}}
@@ -135,14 +137,15 @@ export default function EventEditor({initial,seedYear,defaultTimes,editing,event
       <div className="editor-date-fields">
        <label>Day{dropdownDay?<AppSelect aria-label="Day" name="day" aria-invalid={fieldError==='day'||!!maxDay&&draft.day>maxDay} value={draft.day||''} onChange={value=>patchDate({day:Number(value)})} disabled={!maxDay} required>{(!draft.day||draft.day>maxDay||draft.day<1||!Number.isInteger(draft.day))&&<option value={draft.day||''}>{draft.day?draft.day+' (invalid)':'Select'}</option>}{Array.from({length:maxDay},(_,i)=>i+1).map(d=><option key={d} value={d}>{d}</option>)}</AppSelect>:<input name="day" aria-invalid={fieldError==='day'||!!maxDay&&draft.day>maxDay} type="number" inputMode="numeric" min="1" max={maxDay||bounds.max||32} value={draft.day||''} onChange={e=>patchDate({day:Number(e.target.value)})} required/>}</label>
        <label>Month<AppSelect aria-label="Month" value={draft.month} onChange={value=>patchDate({month:Number(value)})}>{months[draft.calendar].map((m,i)=><option key={m} value={i}>{m}</option>)}</AppSelect></label>
-       <div className="editor-year-field" ref={yearArea}><label htmlFor="editor-year">Year</label><div className="editor-year-control"><input id="editor-year" name="year" aria-invalid={fieldError==='year'||futureBirth||!!draft.year&&!yearValid} type="text" inputMode="numeric" pattern="[0-9]*" maxLength={4} placeholder={draft.repeat?'Optional':'Required'} required={!draft.repeat} value={draft.year} onChange={e=>patchDate({year:e.target.value.replace(/[^0-9]/g,'')})}/><button type="button" aria-label="Choose year" aria-expanded={yearOpen} onClick={()=>setYearOpen(v=>!v)}><ChevronDown size={15}/></button></div>
-        {yearOpen&&<div className="editor-year-options" aria-label="Year options">{draft.repeat&&<button type="button" className={!draft.year?'chosen':''} aria-label="Clear year (optional)" title="Clear year" onClick={()=>{patchDate({year:''});setYearOpen(false)}}>&nbsp;</button>}{yearOptions.map(y=><button key={y} type="button" className={String(y)===draft.year?'chosen':''} onClick={()=>{patchDate({year:String(y)});setYearOpen(false)}}>{y}</button>)}</div>}
+       <div className="editor-year-field" ref={yearArea}><label htmlFor="editor-year">Year</label><div className="editor-year-control"><input id="editor-year" name="year" aria-invalid={fieldError==='year'||futureBirth||!!draft.year&&!yearValid} type="text" inputMode="numeric" pattern="[0-9]*" maxLength={4} placeholder={yearRequired?'Required':'Optional'} required={yearRequired} value={draft.year} onChange={e=>patchDate({year:e.target.value.replace(/[^0-9]/g,'')})}/><button type="button" aria-label="Choose year" aria-expanded={yearOpen} onClick={()=>setYearOpen(v=>!v)}><ChevronDown size={15}/></button></div>
+        {yearOpen&&<div className="editor-year-options" aria-label="Year options">{!yearRequired&&<button type="button" className={!draft.year?'chosen':''} aria-label="Clear year (optional)" title="Clear year" onClick={()=>{patchDate({year:''});setYearOpen(false)}}>&nbsp;</button>}{yearOptions.map(y=><button key={y} type="button" className={String(y)===draft.year?'chosen':''} onClick={()=>{patchDate({year:String(y)});setYearOpen(false)}}>{y}</button>)}</div>}
        </div>
       </div>
       {(fieldError==='day'||fieldError==='year')?<p className="editor-field-error" role="alert">{error}</p>:draft.year&&!yearValid&&draft.year.length===4?<p className="editor-field-error">{draft.calendar==='BS'?'Supported BS years: '+BS_FIRST_YEAR+'–'+BS_LAST_YEAR+'.':'Enter a valid AD year.'}</p>:futureBirth?<p className="editor-field-error">Date of birth cannot be in the future.</p>:maxDay>0&&draft.day>maxDay?<p className="editor-field-error">This month has {maxDay} days. Choose a valid day.</p>:<p className="editor-year-hint">{yearHint}</p>}
-      <div className="editor-conversion"><CalendarDays size={19}/><div className="conversion-content"><small>{draft.repeat?(draft.type==='Birthday'?'Next birthday in ':draft.type==='Anniversary'?'Next anniversary in ':'Next occurrence in ')+other(draft.calendar):'Corresponding date in '+other(draft.calendar)}</small><div className="conversion-date-row"><strong>{converted??(!draft.repeat&&!draft.year?'Enter a year to convert':!dateValid?'Enter a valid date':draft.repeat?'No upcoming occurrence':'Conversion unavailable')}</strong>{age&&<span className="conversion-milestone">{age}</span>}</div>{draft.repeat&&original&&(!convertedDate||key(original)!==key(convertedDate))&&<small>Original {draft.type==='Birthday'?'birth date':'date'} in {other(draft.calendar)}: {safeFormat(original,other(draft.calendar))}</small>}{draft.repeat&&convertedDate&&parts(convertedDate,draft.calendar).d!==draft.day&&<small>Uses the last day of the month for this occurrence.</small>}</div></div>
-      <div className="editor-repeat"><div className="editor-repeat-help" ref={helpArea}><label htmlFor="editor-repeat">Repeat every year in {draft.calendar}</label><button className="editor-info-button" type="button" aria-label="About repeating this event" aria-expanded={help} aria-controls={help?'repeat-help':undefined} onClick={toggleHelp}><Info size={17}/></button>{help&&<div id="repeat-help" role="note" className={'editor-info-popover'+(helpBelow?' below':'')}>{repeatHelp}</div>}</div><input id="editor-repeat" type="checkbox" className="editor-switch" checked={draft.repeat} onChange={e=>patch({repeat:e.target.checked,...(!e.target.checked&&!draft.year&&seedYear&&draft.calendar===initial.calendar?{year:seedYear}:{})})}/></div>
-      {calendarChanged&&draft.repeat&&<p className="editor-year-hint calendar-change-hint">Repeats in {draft.calendar} from now on. Future dates in {other(draft.calendar)} may differ.</p>}
+      <div className="editor-conversion"><CalendarDays size={19}/><div className="conversion-content"><small>{original||!repeating||crossCalendar?'Corresponding date in '+other(draft.calendar):(draft.type==='Birthday'?'Next birthday in ':draft.type==='Anniversary'?'Next anniversary in ':'Next occurrence in ')+other(draft.calendar)}</small><div className="conversion-date-row"><strong>{converted??(yearRequired&&!draft.year?'Enter a year to convert':!dateValid?'Enter a valid date':'Conversion unavailable')}</strong></div></div></div>
+      <div className="editor-repeat"><span className="editor-repeat-label">{draft.type==='Other'?'Repeat':'Repeat every year in'}</span><div className={'segment sliding-segment recurrence-segment'+(draft.type==='Other'?' recurrence-other':'')} role="group" aria-label="Recurrence" data-active={draft.type==='Other'?['never','AD','BS'].indexOf(recurrence):recurrence==='BS'?1:0}>{(draft.type==='Other'?['never','AD','BS'] as const:['AD','BS'] as const).map(c=><button key={c} type="button" className={recurrence===c?'chosen':''} aria-pressed={recurrence===c} onClick={()=>chooseRepeat(c)}>{c==='never'?'Never':draft.type==='Other'?'Yearly ('+c+')':c}</button>)}</div></div>
+      {resolved&&repeating&&<p className="editor-year-hint recurrence-hint">Repeats on {resolved.day} {months[resolved.calendar][resolved.month]} every year.{age&&' · '+age+' next time.'}</p>}
+      {crossCalendar&&draft.year&&dateValid&&!resolved&&<p className="editor-field-error" role="alert">This date is outside the supported {recurrence} calendar range.</p>}
       {canMiss&&<label className="editor-missing">When this date is unavailable<AppSelect aria-label="When this date is unavailable" value={draft.missingDate??'skip'} onChange={value=>patch({missingDate:value as EventRecord['missingDate']})}><option value="last-day">Use the last day of the month</option><option value="skip">Skip that year</option></AppSelect></label>}
      </div>
      </div>
@@ -163,7 +166,7 @@ export default function EventEditor({initial,seedYear,defaultTimes,editing,event
       </div>
       {advanced&&<div className="editor-advanced reminder-advanced compact-advanced reveal-panel">
        {selectedReminders.map(label=>{
-        const pref=reminderPreference(draft,label),job=allJobs.find(j=>j.label===label),instant=job?.instant??new Date();
+        const pref=reminderPreference(eventForReminder,label),job=allJobs.find(j=>j.label===label),instant=job?.instant??new Date();
         const [hour,minute]=pref.time.split(':').map(Number),open=timePicker===label;
         const zoneText=(z:string,n:string)=>{const offset=zoneOffsetLabel(z,instant);return offset?n+' ('+offset+')':n};
         return <div key={label} className="per-reminder">

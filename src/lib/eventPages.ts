@@ -1,4 +1,5 @@
 import {type Calendar,type EventRecord,type EventType,type ReminderPreference,parts,validDate,recurringMonthBounds,daysBetween,key,daysInMonth,monthStart} from './calendar';
+import {validEnteredDate} from './eventRecurrence';
 import {ON_DAY,REMINDER_OPTIONS,dayInZone,celebrationZone,nextCelebration,bounds,migrateReminders,eventStatus,isCelebrationToday,type ReminderJob} from './reminders';
 
 export type DefaultTimes={birthday:string;other:string;additional:string};
@@ -85,6 +86,7 @@ function validatedRecord(raw:unknown):EventRecord|null{
  if(!Array.isArray(v.reminders)||v.reminders.some(label=>typeof label!=='string'||!REMINDER_OPTIONS.includes(label)))return null;
  const e:EventRecord={id:/^[a-zA-Z0-9_-]{1,100}$/.test(str(v.id))?str(v.id):crypto.randomUUID(),name,type,calendar,year,month,day,repeat:v.repeat,reminders:[...new Set(v.reminders as string[])],notes:str(v.notes).slice(0,10000),missingDate:v.missingDate==='last-day'?'last-day':'skip'};
  if(zoneValid(v.celebrationZone))e.celebrationZone=v.celebrationZone;
+ const enteredDate=validEnteredDate(v.enteredDate,e);if(enteredDate)e.enteredDate=enteredDate;
  if(typeof v.photo==='string'&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v.photo)&&v.photo.length<1500000)e.photo=v.photo;
  if(v.reminderPreferences&&typeof v.reminderPreferences==='object'){
   e.reminderPreferences={};for(const [label,p] of Object.entries(v.reminderPreferences)){if(!REMINDER_OPTIONS.includes(label)||!p||typeof p!=='object')continue;const pref:ReminderPreference={};if(validClock(p.time))pref.time=p.time;if(zoneValid(p.zone))pref.zone=p.zone;e.reminderPreferences[label]=pref}
