@@ -1,4 +1,4 @@
-import {services,isEnabled,GRACE_MS,canCancel,publicStatus,Timestamp} from '../server/deletion.mjs';
+import {services,isEnabled,GRACE_MS,requiresRecentAuth,canCancel,publicStatus,Timestamp} from '../server/deletion.mjs';
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');
  if(!['GET','POST'].includes(req.method))return res.status(405).json({error:'Method not allowed'});
@@ -11,9 +11,9 @@ export default async function handler(req,res){
   const ref=db.collection('accountDeletionRequests').doc(decoded.uid);
   if(req.method==='GET')return res.json({enabled:true,request:publicStatus((await ref.get()).data())});
   const now=Date.now();
-  if(!decoded.auth_time||now/1000-decoded.auth_time>300)return res.status(403).json({error:'Confirm your identity and try again.'});
   const action=req.body?.action;
   if(!['schedule','cancel'].includes(action))return res.status(400).json({error:'Invalid request.'});
+  if(requiresRecentAuth(action,decoded.auth_time,now))return res.status(403).json({error:'Confirm your identity and try again.'});
   const result=await db.runTransaction(async tx=>{
    const snap=await tx.get(ref),data=snap.data();
    if(action==='schedule'){

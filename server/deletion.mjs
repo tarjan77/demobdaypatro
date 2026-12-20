@@ -15,6 +15,7 @@ export function cronAuthorized(header,secret){
  const actual=Buffer.from(header),expected=Buffer.from('Bearer '+secret);
  return actual.length===expected.length&&timingSafeEqual(actual,expected);
 }
+export function requiresRecentAuth(action,authTime,now){return action==='schedule'&&(!authTime||now/1000-authTime>300)}
 export function canCancel(data,now){return data?.status==='pending'&&data.dueAt.toMillis()>now}
 export function due(data,now){return !!data&&['pending','processing'].includes(data.status)&&data.dueAt.toMillis()<=now}
 export function publicStatus(data){return data?{status:data.status,dueAt:data.dueAt.toMillis()}:null}

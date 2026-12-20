@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
-import {GRACE_MS,SESSION_GUARD_MS,canCancel,due,cronAuthorized,processRequest} from '../server/deletion.mjs';
+import {GRACE_MS,SESSION_GUARD_MS,requiresRecentAuth,canCancel,due,cronAuthorized,processRequest} from '../server/deletion.mjs';
 const now=2000000000000,dueAt={toMillis:()=>now};
 assert.equal(GRACE_MS,604800000);
+assert.equal(requiresRecentAuth('schedule',now/1000-301,now),true);
+assert.equal(requiresRecentAuth('schedule',now/1000-299,now),false);
+assert.equal(requiresRecentAuth('cancel',now/1000-86400,now),false);
 assert.equal(canCancel({status:'pending',dueAt},now-1),true);
 assert.equal(canCancel({status:'pending',dueAt},now),false);
 assert.equal(canCancel({status:'processing',dueAt},now-1),false);

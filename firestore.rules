@@ -4,8 +4,11 @@ service cloud.firestore {
     function owns(uid) {
       return request.auth != null && request.auth.uid == uid
         && request.auth.token.email_verified == true
-        && (!exists(/databases/$(database)/documents/accountDeletionRequests/$(uid))
-          || get(/databases/$(database)/documents/accountDeletionRequests/$(uid)).data.status == 'pending');
+        && !exists(/databases/$(database)/documents/accountDeletionRequests/$(uid));
+    }
+    // Only the owner can see their deletion status; all changes are server-only.
+    match /accountDeletionRequests/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
     }
     match /users/{uid}/events/{eventId} {
       allow read, delete: if owns(uid);
