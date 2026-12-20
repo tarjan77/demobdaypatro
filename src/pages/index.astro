@@ -1,12 +1,13 @@
 ---
 import {HeroActions,FinalAction} from '../components/SiteAccount';
 import SiteLayout from '../layouts/SiteLayout.astro';
+import RecurrenceExample from '../components/RecurrenceExample.astro';
 import CalendarPreview from '../components/CalendarPreview.astro';
-import { ArrowRight, CalendarDays, Repeat, Globe, Heart, Bell, Cloud, Lock, Plus, Check, Cake, ChevronRight } from 'lucide-react';
+import { ArrowRight, CalendarDays, Repeat, Globe, Heart, Bell, Cloud, Lock, Plus, Check, Cake, ChevronDown } from 'lucide-react';
 const features=[
 {icon:CalendarDays,title:'Two calendars, together',text:'Switch between Bikram Sambat and Gregorian dates without losing sight of your special days.'},
 {icon:Repeat,title:'The right date, every year',text:'Enter a birthday in either calendar and choose whether it repeats in BS or AD.'},
-{icon:Globe,title:'Across every time zone',text:'Set reminders for the time that matters to the person celebrating, even from another country.'},
+{icon:Globe,title:'Across every time zone',text:'Set reminders in Nepal time or another time zone, even from a different country.'},
 {icon:Heart,title:'More than birthdays',text:'Save anniversaries, meaningful milestones, photos and notes alongside birthdays.'},
 {icon:Cloud,title:'Your dates, across devices',text:'Create an account to keep your events in sync, or start in guest mode.'},
 {icon:Lock,title:'Your personal calendar',text:'Your account events are private. Export a backup whenever you need it.'}
@@ -18,7 +19,7 @@ const faq=[
 ['What happens if I do not know the birth year?','Leave the year blank if the event repeats in the same calendar. To repeat in a different calendar, calculate age or save a one-time event, enter the year.']
 ];
 ---
-<SiteLayout title="Birthday Patro — Remember birthdays in BS and AD" description="A personal birthday and anniversary reminder calendar for Nepal and the world. Save recurring events in BS or AD, with time-zone-aware reminders.">
+<SiteLayout title="Birthday Patro — Remember birthdays in BS and AD" description="A Nepali birthday reminder and anniversary calendar for Nepal and the world. Track dates in Bikram Sambat (BS) or Gregorian (AD), with time-zone-aware reminders.">
 <section class="site-hero"><div class="site-container hero-grid">
 <div class="hero-copy">
 <div class="hero-context"><span></span> Rooted in Nepal. Made for everywhere.</div>
@@ -26,11 +27,11 @@ const faq=[
 <p>Remember birthdays, anniversaries and the moments that matter, in Bikram Sambat and Gregorian calendars—wherever life takes you.</p>
 <HeroActions client:load/>
 </div>
-<div class="hero-visual"><CalendarPreview/><div class="hero-floating"><span><Cake size={21}/></span><div><strong>Mom’s birthday starts in Nepal</strong><small>One day, two calendars.</small></div><Heart size={17}/></div></div>
+<div class="hero-visual"><CalendarPreview/><div class="hero-floating"><span><Cake size={21}/></span><div><strong>Mom’s birthday starts in Nepal</strong><small>12:00 AM · Nepal time</small><small class="hero-local">1:15 PM · Previous day (US Eastern, winter)</small></div><Heart size={17}/></div></div>
 </div></section>
-<section class="site-section story-section"><div class="site-container story-grid"><div><span class="section-kicker">THE REASON WE EXIST</span><h2>Home may be far away.<br/>Their special day isn’t.</h2></div><div><p>When your loved ones celebrate in the Nepali calendar but you live by the Gregorian one, a converted birth date is not enough. The corresponding date can change each year.</p><p>Birthday Patro remembers your chosen recurrence calendar, so the celebration follows the person—not the calendar on your phone.</p><a href="/about" class="site-inline-link">Read our story <ArrowRight size={16}/></a></div></div></section>
-<section class="site-section features-section"><div class="site-container"><div class="section-heading"><h2>A little care, built into every date.</h2><p>Everything you need to remember your people, without unnecessary clutter.</p></div><div class="feature-grid">{features.map(({icon:Icon,title,text})=><article class="feature-card"><div class="feature-icon"><Icon size={26}/></div><h3>{title}</h3><p>{text}</p></article>)}</div><a class="site-inline-link centered" href="/features">Explore all features <ArrowRight size={16}/></a></div></section>
-<section class="site-section steps-section"><div class="site-container"><div class="section-heading"><h2>Three simple steps.</h2><p>Set it up once. Keep remembering the right day.</p></div><div class="steps-grid">{[{icon:Plus,title:'Add a special day',text:'Enter a birthday, anniversary or another occasion.'},{icon:CalendarDays,title:'Choose their calendar',text:'Save the date in BS or AD, and choose when to repeat.'},{icon:Bell,title:'Set your reminders',text:'Pick the times and time zones that fit your life.'}].map(({icon:Icon,title,text},i)=><article><span class="step-icon"><Icon size={28}/></span><span class="step-count">{i+1}.</span><h3>{title}</h3><p>{text}</p></article>)}</div></div></section>
-<section class="site-section faq-section"><div class="site-container faq-grid"><div><h2>Good to know.</h2><p>Questions about calendars, accounts or reminders?</p><a class="site-inline-link" href="/help">Visit the help center <ArrowRight size={16}/></a></div><div class="faq-list">{faq.map(([q,a])=><details><summary>{q}<ChevronRight size={18}/></summary><p>{a}</p></details>)}</div></div></section>
+<section class="site-section story-section"><div class="site-container story-grid"><div><span class="section-kicker">THE REASON WE EXIST</span><h2>Home may be far away.<br/>Their special day isn’t.</h2><p>When your loved ones celebrate in the Nepali calendar but you live by the Gregorian one, a converted birth date is not enough. The corresponding date can change each year.</p><p>Birthday Patro keeps each birthday on the Nepali (BS) or Gregorian (AD) date you choose, even when its equivalent changes.</p><a href="/about" class="site-inline-link">Read our story <ArrowRight size={16}/></a></div><RecurrenceExample/></div></section>
+<section class="site-section features-section"><div class="site-container"><div class="section-heading"><h2>A little care, built into every date.</h2><p>Everything you need to remember your people, without unnecessary clutter.</p></div><div class="feature-grid">{features.map(({icon:Icon,title,text})=><article class="feature-card"><div class="feature-icon"><Icon size={26}/></div><h3>{title}</h3><p>{text}</p></article>)}</div><p class="reminder-limitation"><Bell size={16}/> Reminders currently appear in the app while it is open. Background notifications are not yet available.</p><a class="site-inline-link centered" href="/features">Explore all features <ArrowRight size={16}/></a></div></section>
+<section class="site-section steps-section"><div class="site-container"><div class="section-heading"><h2>Three simple steps.</h2><p>Set it up once. Keep remembering the right day.</p></div><div class="steps-grid">{[{icon:Plus,title:'Add a special day',text:'Enter a birthday, anniversary or another occasion.'},{icon:CalendarDays,title:'Choose their calendar',text:'Choose whether the date repeats in BS or AD.'},{icon:Bell,title:'Set your reminders',text:'Pick the times and time zones that fit your life.'}].map(({icon:Icon,title,text})=><article><span class="step-icon"><Icon size={28}/></span><h3>{title}</h3><p>{text}</p></article>)}</div></div></section>
+<section class="site-section faq-section"><div class="site-container faq-grid"><div><h2>Good to know.</h2><p>Questions about calendars, accounts or reminders?</p><a class="site-inline-link" href="/help">Visit the help center <ArrowRight size={16}/></a></div><div class="faq-list">{faq.map(([q,a])=><details><summary>{q}<ChevronDown size={18}/></summary><p>{a}</p></details>)}</div></div></section>
 <section class="site-container final-cta"><div><h2>Never let a meaningful day pass unnoticed.</h2><p>Start your personal calendar today.</p></div><FinalAction client:load/></section>
 </SiteLayout>

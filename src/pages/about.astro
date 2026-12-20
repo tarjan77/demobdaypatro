@@ -1,8 +1,25 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
-import { Heart, Globe, CalendarDays, ArrowRight } from 'lucide-react';
+import RecurrenceExample from '../components/RecurrenceExample.astro';
+import { Heart, Globe, CalendarDays, ArrowRight, Clock } from 'lucide-react';
 ---
 <SiteLayout title="Our story · Birthday Patro" description="Why Birthday Patro exists: keeping meaningful Nepali and Gregorian celebrations close, no matter where you live.">
-<section class="site-container content-page"><div class="content-heading"><h1>Keeping the people we love close.</h1><p>Birthday Patro began with a simple, personal problem: remembering special dates across two calendars.</p></div>
-<div class="prose-card"><h2>One family. Two calendars.</h2><p>For many people living away from Nepal, daily life follows the Gregorian calendar while the birthdays and anniversaries of loved ones back home follow Bikram Sambat.</p><p>Converting a birthday into AD once can be convenient, but that date can shift in later years. A reminder set to repeat in the wrong calendar can arrive on the wrong day. Different time zones make it even easier to miss the moment.</p><h2>Why we built Birthday Patro</h2><p>We wanted a simple personal calendar that keeps the original date of a celebration, understands both calendars, and gives people the freedom to decide when they want to be reminded.</p><p>That means a birthday in BS stays a birthday in BS, while you can view it alongside your AD dates. You can also keep anniversaries, personal milestones, photos and notes in one place.</p><h2>Made for life across borders</h2><p>Birthday Patro is for families, friends and anyone whose connections span different calendars and countries. Our aim is to make remembering people a little easier, not to add another complicated tool to your life.</p><div class="callout"><p><strong>Different calendars. The same special people.</strong></p><p>One meaningful day at a time.</p></div><a href="/app?tab=Calendar" class="site-button">Explore your calendar <ArrowRight size={18}/></a></div></section>
+<section class="site-container content-page about-page">
+  <div class="content-heading"><h1>Keeping the people we love close.</h1><p>Birthday Patro began with a personal problem: remembering special days across two calendars while living away from Nepal.</p></div>
+  <div class="about-story">
+    <section class="about-row">
+      <div><h2>One family. Two calendars.</h2><p>Life abroad often follows the Gregorian calendar, while birthdays and anniversaries back home follow Bikram Sambat. Convert a birthday just once, and its equivalent date may be different the following year.</p><p>We wanted to make remembering their special day a little easier, without constantly checking two calendars.</p></div>
+      <RecurrenceExample/>
+    </section>
+    <section class="about-row about-row-reverse">
+      <div><h2>Why Birthday Patro exists</h2><p>Birthday Patro keeps celebrations in the calendar they belong to, and lets you choose the time zone that matters. A birthday in Nepal can be remembered when their day begins, even if it is still yesterday for you.</p><p>Keep birthdays, anniversaries and personal milestones together, with photos and notes when you want them.</p></div>
+      <div class="about-time-visual">
+        <div class="feature-icon"><Globe size={26}/></div>
+        <div class="about-time-pair"><div><small>Nepal</small><strong>12:00 AM</strong><span>Birthday begins</span></div><Heart size={23}/><div><small>US Eastern</small><strong>1:15 PM</strong><span>Previous day · winter</span></div></div>
+        <p><Clock size={16}/> One celebration, two local times.</p>
+      </div>
+    </section>
+    <section class="about-closing"><h2>Rooted in Nepal. Made for everywhere.</h2><p>For families, friends and everyone whose connections span calendars, countries and time zones.</p><a href="/app?tab=Calendar" class="site-button">Open calendar <ArrowRight size={18}/></a></section>
+  </div>
+</section>
 </SiteLayout>

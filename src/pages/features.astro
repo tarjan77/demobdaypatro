@@ -1,20 +1,32 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
-import { CalendarDays, Repeat, Globe, Bell, Heart, Cloud, Lock, Download, Cake, ArrowRight, CalendarRange, Search } from 'lucide-react';
+import RecurrenceExample from '../components/RecurrenceExample.astro';
+import {FeatureActions} from '../components/SiteAccount';
+import { CalendarDays, Globe, Bell, Heart, Cloud, Lock, Download, Cake, CalendarRange, Search } from 'lucide-react';
 const features=[
-[CalendarDays,'BS and AD together','Switch your primary calendar at any time, with the other calendar shown alongside it.'],
-[Repeat,'Repeat in the calendar you choose','Enter a date in AD or BS, then choose either calendar for yearly recurrence—even when the corresponding date changes.'],
-[Globe,'Time-zone-aware celebrations','Keep Nepal-time celebrations and device-local reminders distinct.'],
-[Bell,'Flexible reminders','Choose event-day reminders and advance reminders, with adjustable times and time zones. In-app alerts currently require the app to be open.'],
-[Heart,'All your special occasions','Save recurring birthdays and anniversaries, plus other recurring or one-time events, with optional photos and notes.'],
-[Cake,'Age and milestone tracking','Add the original year to see a birthday age or anniversary milestone. Leave it blank when repeating in the same calendar.'],
-[CalendarRange,'Month and year views','See a full month or a year at a glance, with event markers showing your special dates.'],
-[Search,'Find your people','Search and filter events, review past one-time events, and see upcoming celebrations.'],
-[Cloud,'Account synchronization','Sign in with Google or email to save events to your account. Guest events can be copied into your account manually.'],
-[Download,'Data and backup','Export events to a JSON backup and import them later, including in guest mode.'],
-[Lock,'Private by design','Account events are protected by owner-specific database access rules. Device settings stay local.']
+[Heart,'All your special occasions','Save birthdays, anniversaries and other recurring or one-time events, with optional photos and notes.'],
+[Cake,'Age and milestone tracking','Add the original year to see ages or anniversary milestones. Leave it blank for yearly events in the same calendar.'],
+[CalendarRange,'Month and year views','See a month or a full year at a glance, with markers for your special days.'],
+[Search,'Find your special days','Search and filter events, review past one-time events and see what is coming up.'],
+[Cloud,'Access events across devices','Sign in with Google or email. You can also copy guest events into your account.'],
+[Download,'Data and backup','Download a backup of your events and import it later, including in guest mode.'],
+[Lock,'Your personal calendar','Your account events are private to your account. Device settings stay local.']
 ] as const;
 ---
-<SiteLayout title="Features · Birthday Patro" description="Discover dual BS/AD calendars, recurring birthdays, flexible reminders, cloud events and more.">
-<section class="site-container content-page"><div class="content-heading"><h1>Everything for your special days.</h1><p>A thoughtful personal calendar with the features you need to stay connected.</p></div><div class="feature-grid content-feature-grid">{features.map(([Icon,title,text])=><article class="feature-card"><div class="feature-icon"><Icon size={25}/></div><h3>{title}</h3><p>{text}</p></article>)}</div><div class="content-cta"><a class="site-button" href="/signup">Get started <ArrowRight size={17}/></a><a class="site-button secondary" href="/app?tab=Calendar">Explore calendar</a></div></section>
+<SiteLayout title="Features · Birthday Patro" description="Discover Nepali and English birthday calendars, yearly BS and AD recurrence, time-zone-aware reminders and more.">
+<section class="site-container content-page features-page">
+  <div class="content-heading"><h1>Everything for your special days.</h1><p>A thoughtful personal calendar that follows the dates and time zones that matter to you.</p></div>
+  <div class="feature-primary">
+    <article class="feature-spotlight">
+      <div><div class="feature-icon"><CalendarDays size={26}/></div><h2>Two calendars, one special day.</h2><p>View Bikram Sambat and Gregorian dates together. Enter a birthday in either calendar, then choose which calendar it follows every year.</p></div>
+      <RecurrenceExample/>
+    </article>
+    <div class="feature-secondary">
+      <article class="feature-card"><div class="feature-icon"><Globe size={25}/></div><h3>Celebrate across time zones</h3><p>Set an event-day reminder in Nepal time or another time zone. See when it falls in your own local time.</p></article>
+      <article class="feature-card"><div class="feature-icon"><Bell size={25}/></div><h3>Flexible reminders</h3><p>Choose event-day and additional reminders with adjustable times and time zones.</p><p class="feature-note">In-app alerts currently require the app to be open.</p></article>
+    </div>
+  </div>
+  <div class="feature-support"><h2>Make it personal</h2><div class="support-features">{features.map(([Icon,title,text])=><article><div class="feature-icon"><Icon size={23}/></div><div><h3>{title}</h3><p>{text}</p></div></article>)}</div></div>
+  <FeatureActions client:load/>
+</section>
 </SiteLayout>

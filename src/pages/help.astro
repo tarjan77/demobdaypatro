@@ -1,26 +1,79 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
-import {ChevronRight,ArrowRight} from 'lucide-react';
+import {ChevronDown,ArrowRight,Search,Link2} from 'lucide-react';
 const groups=[
-{title:'Calendars and events',questions:[
+{title:'Calendars and events',id:'calendars',questions:[
 ['What is Bikram Sambat (BS)?','BS is the calendar commonly used in Nepal. Birthday Patro lets you use BS or Gregorian (AD) as the primary calendar and displays the other alongside it.'],
 ['Why can a BS birthday have a different AD date each year?','The two calendars have different month lengths and year boundaries. A recurring event stays on its original month and day in its saved calendar.'],
 ['Does changing the calendar view change my birthdays?','No. Changing the primary calendar changes the way you view dates. It does not change the original recurrence rule for saved events.'],
 ['Can I save an event without the year?','Yes, when entering and repeating in the same calendar. A year is required for one-time events or to repeat in a different calendar, and is needed for ages and anniversary milestones.'],
 ['Can I enter a birthday in AD but repeat it in BS?','Yes. Enter the full date in AD, then select BS under Repeat every year in. Birthday Patro converts the original date, repeats on the BS month and day, and preserves the date you entered. The same works in the other direction. Birthdays and anniversaries repeat yearly; choose Other for a one-time event.'],
-['How accurate are calendar conversions?','Birthday Patro uses a locally maintained BS date table. Historical dates have been checked against a reference calendar; future month lengths may change or require updates. Conversion is limited to the supported date range.'],
+['How accurate are calendar conversions?','Birthday Patro uses a locally maintained BS date table. Historical dates have been checked against a reference calendar; future month lengths may change or require updates. Conversions support BS 1975–2100 (April 14, 1918 through April 13, 2044 in AD).'],
+['Can I change the calendar an existing birthday repeats in?','Yes. Open the event for editing and change Repeat every year in. If you switch calendars, enter the original full date, including the year.'],
+['What happens when a BS month has fewer days in a particular year?','When a recurring date might not exist in every year, choose whether to use the last day of that month or skip that year in the event editor.'],
 ['Where can I find past one-time events?','Open Events and select All events. You can search, view and edit saved one-time events even after their date has passed.']]},
-{title:'Reminders and time zones',questions:[
+{title:'Reminders and time zones',id:'reminders',questions:[
 ['How do event-day reminders work?','When adding or editing an event, enable its event-day reminder and choose a time. The default for a birthday is midnight in the event’s time zone. Other defaults can be changed in Settings.'],
 ['Can I set multiple reminders?','Yes. Choose additional offsets such as one day or one week before the celebration. Advanced settings allow custom times and time zones.'],
 ['Will reminders arrive if the browser is closed?','Not yet. The current version delivers in-app alerts while the app is open and visible. Background notifications are a planned feature.'],
 ['Why is a Nepal-time reminder showing on the previous day in my local time?','Nepal may already be on the next calendar day when it is still the previous day where you live. The Reminders page shows the trigger in device-local time and identifies the event time when relevant.']]},
-{title:'Accounts, guest mode and backup',questions:[
+{title:'Accounts, guest mode and backup',id:'account',questions:[
 ['Do I need to create an account?','No. Guest mode saves events in this browser. Create an account to store events in the cloud and access them across devices.'],
 ['How do I copy guest events into my account?','Sign in, open Settings, then Data & backup. If there are guest events available, choose Copy guest events. Existing duplicates are skipped; the guest copy stays on your device.'],
+['What happens if I clear my browser data?','Guest events and device preferences may be lost when you clear site data. Export a backup first, or copy your guest events into a signed-in account.'],
 ['Can I export my calendar?','Yes. In Settings, choose Export events to download a JSON backup. Import events accepts compatible Birthday Patro backups.'],
 ['Why do I need to verify my email?','Email/password accounts must verify their address before accessing cloud events. Use the verification link from your inbox, then return to the sign-in page and confirm verification.'],
-['How do I delete my account?','Use the Account deletion page for the current deletion process. You can also delete individual events directly from the app.']]
+['How do I reset my password?','Select Forgot password on the sign-in page and enter your email address. Follow the link in the reset email.'],
+['Can I sign in with both Google and email?','Yes. Once signed in, open Settings, then Sign-in methods. You can connect Google or set a password for your existing account.'],
+['How do I delete my account?','Open Account deletion from Settings or the website footer, confirm your identity, and schedule deletion. You will be signed out. You can also delete individual events directly from the app.'],
+['Can I cancel my account deletion?','Yes. Sign in before the seven-day cancellation period ends. You will see your scheduled deletion notice instead of the calendar. Choose Cancel account deletion to regain access.'],
+['How long does account deletion take?','After the seven-day cancellation period, your account and associated cloud data are deleted at the next scheduled cleanup. Export any events you want to retain before requesting deletion.']]
 }];
 ---
-<SiteLayout title="Help & FAQ · Birthday Patro" description="How to use Birthday Patro, BS/AD recurrence, time zones, reminders, accounts and backups."><section class="site-container content-page"><div class="content-heading"><h1>How can we help?</h1><p>Everything you need to know about your calendar, events, reminders and account.</p></div><div class="prose-card">{groups.map(group=><><h2>{group.title}</h2><div class="faq-list">{group.questions.map(([q,a])=><details><summary>{q}<ChevronRight size={18}/></summary><p>{a}</p></details>)}</div></>)}<h2>Still need help?</h2><p>Tell us what is happening and we’ll help you investigate.</p><a class="site-button" href="/contact">Contact us <ArrowRight size={17}/></a></div></section></SiteLayout>
+<SiteLayout title="Help & FAQ · Birthday Patro" description="How to use Birthday Patro, BS/AD recurrence, time zones, reminders, accounts and backups.">
+<section class="site-container content-page help-page">
+  <div class="content-heading"><h1>How can we help?</h1><p>Find answers about your calendar, reminders and account.</p></div>
+  <div class="help-content">
+    <div class="help-tools">
+      <label class="help-search"><Search size={20}/><input id="faq-search" type="search" placeholder="Search for answers..." aria-label="Search frequently asked questions"/></label>
+      <div class="help-categories" aria-label="Filter questions">{[['all','All'],['calendars','Calendars'],['reminders','Reminders'],['account','Account']].map(([id,label])=><button type="button" data-category={id} aria-pressed={id==='all'?'true':'false'}>{label}</button>)}</div>
+    </div>
+    <p class="help-empty" id="faq-empty" role="status" hidden>No questions match your search. Try a different word or category.</p>
+    {groups.map(group=><section class="help-group" data-group={group.id}><h2>{group.title}</h2><div class="faq-list">{group.questions.map(([q,a])=>{const id=q.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'');return <details id={id} data-question><summary>{q}<ChevronDown size={18}/></summary><div class="faq-answer"><p>{a}</p><a href={'#'+id} class="faq-permalink" aria-label={'Link to: '+q}><Link2 size={14}/> Link to this answer</a></div></details>})}</div></section>)}
+    <div class="help-contact"><div><h2>Still need help?</h2><p>Tell us what happened and we’ll help you investigate.</p></div><a class="site-button" href="/contact">Contact us <ArrowRight size={17}/></a></div>
+  </div>
+</section>
+</SiteLayout>
+<script>
+  const search=document.querySelector<HTMLInputElement>('#faq-search');
+  const buttons=Array.from(document.querySelectorAll<HTMLButtonElement>('[data-category]'));
+  const groups=Array.from(document.querySelectorAll<HTMLElement>('[data-group]'));
+  const empty=document.querySelector<HTMLElement>('#faq-empty');
+  let category='all';
+  function filter(){
+    const query=(search?.value??'').trim().toLowerCase();
+    let count=0;
+    for(const group of groups){
+      let matches=0;
+      for(const detail of group.querySelectorAll<HTMLDetailsElement>('[data-question]')){
+        const match=(category==='all'||group.dataset.group===category)&&query.split(/\s+/).every(term=>detail.textContent?.toLowerCase().includes(term));
+        detail.hidden=!match;
+        if(match)matches++;
+      }
+      group.hidden=matches===0;count+=matches;
+    }
+    if(empty)empty.hidden=count>0;
+    for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.category===category));
+  }
+  function openHash(){
+    const id=location.hash.slice(1);
+    const detail=document.getElementById(id);
+    if(!(detail instanceof HTMLDetailsElement)||!detail.hasAttribute('data-question'))return;
+    category='all';if(search)search.value='';filter();
+    detail.open=true;detail.scrollIntoView({block:'start'});
+  }
+  search?.addEventListener('input',filter);
+  for(const button of buttons)button.addEventListener('click',()=>{category=button.dataset.category??'all';filter()});
+  window.addEventListener('hashchange',openHash);
+  if(location.hash)requestAnimationFrame(openHash);
+</script>

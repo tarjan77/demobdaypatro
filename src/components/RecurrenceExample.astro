@@ -1,0 +1,13 @@
+---
+import { ArrowRight, CalendarDays, Repeat } from 'lucide-react';
+---
+<div class="recurrence-example">
+  <h3>One birthday. The right day, every year.</h3>
+  <p>Enter the date you know. Choose the calendar they celebrate in.</p>
+  <div class="recurrence-dates">
+    <div class="recurrence-date"><span><CalendarDays size={15}/> Date of birth · AD</span><strong>28 January</strong><small>1999</small></div>
+    <ArrowRight className="recurrence-arrow" size={20} aria-hidden="true"/>
+    <div class="recurrence-date recurring"><span><Repeat size={15}/> Repeat yearly · BS</span><strong>14 Magh</strong><small>2055 · original BS year</small></div>
+  </div>
+  <p class="recurrence-caption"><Repeat size={15}/> Every year on 14 Magh, even as its corresponding AD date changes.</p>
+</div>
