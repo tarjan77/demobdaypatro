@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react';
 import {onAuthStateChanged,signOut,type User} from 'firebase/auth';
-import {ArrowRight,Check} from 'lucide-react';
+import {ArrowRight,Check,LogIn} from 'lucide-react';
 import {auth} from '../lib/firebase';
 import ProfileMenu from './ProfileMenu';
 function useSiteUser(){
@@ -17,7 +17,7 @@ export function SiteAccountNav(){
  {user&&<ProfileMenu user={user} onSignIn={()=>location.assign('/login')} onManage={()=>location.assign('/app?tab=Settings')} onSignOut={()=>signOut(auth)}/>}
  </div>
 }
-export function SiteSignInLink(){const {user,ready}=useSiteUser();return ready&&!user?<a href="/login">Sign in</a>:null}
+export function SiteSignInLink(){const {user,ready}=useSiteUser();return ready&&!user?<a className="mobile-signin-pill" href="/login"><LogIn size={15}/> Sign in</a>:null}
 export function HeroActions(){const {user}=useSiteUser();return <><div className="hero-actions">{user?<a className="site-button" href="/app?tab=Calendar">Open calendar <ArrowRight size={19}/></a>:<><a className="site-button" href="/signup">Get started for free <ArrowRight size={19}/></a><a className="site-button secondary" href="/app?tab=Calendar">Open calendar</a></>}</div>{!user&&<small className="hero-note"><Check size={15}/> No account needed to explore.</small>}</>}
 export function FinalAction(){const {user}=useSiteUser();return <a className="site-button light" href={user?'/app?tab=Calendar':'/signup'}>{user?'Open calendar':'Get started for free'} <ArrowRight size={18}/></a>}
 

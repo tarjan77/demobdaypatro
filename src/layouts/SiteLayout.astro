@@ -25,7 +25,7 @@ const items=[['About','/about'],['Features','/features'],['Help','/help']];
 <a class="site-brand" href="/" aria-label="Birthday Patro home"><span class="site-logo"><CalendarHeart size={25}/></span><span><b>Birthday</b> Patro<small>YOUR SPECIAL DAYS</small></span></a>
 {!compact&&<nav class="site-links" aria-label="Main navigation">{items.map(([label,url])=><a href={url} aria-current={path===url?'page':undefined}>{label}</a>)}</nav>}
 <SiteAccountNav client:load/>
-{!compact&&<details class="site-mobile-menu"><summary aria-label="Open navigation"><Menu size={23}/></summary><nav aria-label="Mobile navigation">{items.map(([label,url])=><a href={url}>{label}</a>)}<SiteSignInLink client:load/><a href="/app?tab=Calendar">Open calendar</a></nav></details>}
+{!compact&&<details class="site-mobile-menu"><summary aria-label="Open navigation"><Menu size={23}/></summary><nav aria-label="Mobile navigation">{items.map(([label,url])=><a href={url}>{label}</a>)}<a href="/contact">Contact</a><SiteSignInLink client:load/></nav></details>}
 </div>
 </header>
 <main id="main"><slot/></main>
@@ -38,4 +38,12 @@ const items=[['About','/about'],['Features','/features'],['Help','/help']];
 </div>
 <div class="footer-bottom"><span>© {new Date().getFullYear()} Birthday Patro</span><span class="footer-tagline"><Heart size={13}/> Rooted in Nepal. Made for everywhere.</span></div>
 </div></footer>
+<script>
+ const menu=document.querySelector<HTMLDetailsElement>('.site-mobile-menu');
+ if(menu){
+  document.addEventListener('pointerdown',event=>{if(menu.open&&event.target instanceof Node&&!menu.contains(event.target))menu.open=false});
+  menu.addEventListener('click',event=>{if(event.target instanceof Element&&event.target.closest('a'))menu.open=false});
+  menu.addEventListener('keydown',event=>{if(event.key==='Escape'){menu.open=false;menu.querySelector('summary')?.focus()}});
+ }
+</script>
 </body></html>
