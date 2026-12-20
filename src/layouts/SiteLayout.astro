@@ -2,9 +2,12 @@
 import { CalendarHeart, Heart, Menu } from 'lucide-react';
 import '../styles/site.css';
 import {SiteAccountNav,SiteSignInLink} from '../components/SiteAccount';
+import AnalyticsConsent from '../components/AnalyticsConsent.astro';
+import {validMeasurementId} from '../lib/analytics';
 const {title='Birthday Patro — Birthday reminders in BS and AD',description='Remember birthdays, anniversaries and special occasions in Bikram Sambat and Gregorian calendars.',privatePage=false,compact=false}=Astro.props;
 const path=Astro.url.pathname.replace(/\/$/,'')||'/';
 const production=import.meta.env.VERCEL_ENV==='production';
+const analyticsEnabled=production&&validMeasurementId(import.meta.env.PUBLIC_GA_MEASUREMENT_ID)&&!privatePage&&path!=='/delete-account';
 const items=[['About','/about'],['Features','/features'],['Help','/help']];
 ---
 <!doctype html>
@@ -34,10 +37,11 @@ const items=[['About','/about'],['Features','/features'],['Help','/help']];
 <div><a class="site-brand" href="/"><span class="site-logo"><CalendarHeart size={23}/></span><span><b>Birthday</b> Patro</span></a><p>Remember the days that matter,<br/>in the calendar that matters to them.</p></div>
 <div><h3>Product</h3><a href="/app?tab=Calendar">Calendar</a><a href="/features">Features</a><a href="/help">Help & FAQ</a></div>
 <div><h3>Company</h3><a href="/about">Our story</a><a href="/contact">Contact</a><a class="footer-email" href="mailto:info@birthdaypatro.com">info@birthdaypatro.com</a></div>
-<div><h3>Legal & privacy</h3><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a><a href="/delete-account">Account deletion</a></div>
+<div><h3>Legal & privacy</h3><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a><a href="/delete-account">Account deletion</a>{analyticsEnabled&&<button type="button" class="analytics-preferences" data-analytics-open>Analytics preferences</button>}</div>
 </div>
 <div class="footer-bottom"><span>© {new Date().getFullYear()} Birthday Patro</span><span class="footer-tagline"><Heart size={13}/> Rooted in Nepal. Made for everywhere.</span></div>
 </div></footer>
+{analyticsEnabled&&<AnalyticsConsent/>}
 <script>
  const menu=document.querySelector<HTMLDetailsElement>('.site-mobile-menu');
  if(menu){

@@ -1,5 +1,6 @@
 import AccountDialog,{authMessage} from './AccountDialog';
 import {readAppTab,initializeAppNavigation,navigateAppTab,showFloatingAdd,type AppTab} from '../lib/appNavigation';
+import {ANALYTICS_NAVIGATION} from '../lib/analytics';
 import {auth} from '../lib/firebase';
 import {useDeletionStatus} from '../lib/useDeletionStatus';
 import DeletionGate from './DeletionGate';
@@ -43,7 +44,7 @@ export default function BirthdayPatro(){
   return()=>window.removeEventListener('popstate',onPop);
  },[]);
  function setTab(next:AppTab){
-  try{if(navigateAppTab(window,next))window.scrollTo(0,0)}catch{}
+  try{if(navigateAppTab(window,next)){window.scrollTo(0,0);window.dispatchEvent(new Event(ANALYTICS_NAVIGATION))}}catch{}
   setActiveTab(next);
  }
  useEffect(()=>{if(!authToast)return;const timer=setTimeout(()=>setAuthToast(''),3500);return()=>clearTimeout(timer)},[authToast]);
